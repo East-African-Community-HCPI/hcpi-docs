@@ -15,6 +15,11 @@ HCPI is built on [Odoo 18](https://www.odoo.com/documentation/18.0/) and enables
 
 You can explore a live instance of the Ugandan version at [https://uboscpi.ubos.org/odoo](https://uboscpi.ubos.org/odoo). Other versions for other countries are hosted on their specific links
 
+## What's New
+
+- [Changelog](changelog.md): what changed, and where to see it
+- [Matrix of events](guides/matrix-of-events.md): how to use it, and what to export
+
 ## Getting Started
 
 To get started with HCPI, follow these steps:

@@ -64,7 +64,9 @@ nav:
     - Making Your First Edits: first-edits/index.md
   - Using the System (UI Walkthrough): using-the-system.md
   - "Walkthrough: from a price to the index": guides/price-to-index-walkthrough.md
-  - Changes:
+  - "Matrix of Events: How to Use It": guides/matrix-of-events.md
+  - Changelog: changelog.md
+  - Changes in Detail:
     - Overview — What Changed (June 2026): changes/overview-june-2026.md
     - Dashboard & Index Overhaul (June 2026): changes/dashboard-index-overhaul.md
     - Validation, Observations & Imputation (June 2026): changes/validation-to-observations-and-imputation.md

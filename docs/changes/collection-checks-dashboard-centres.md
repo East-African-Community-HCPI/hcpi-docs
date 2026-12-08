@@ -123,11 +123,18 @@ Excel export.
 A **centre** is a consumption segment (e.g. Arua, Gulu). A city with income
 groups, such as Kampala, has several segments. A user can be given several centres.
 
-- Set it on the user: *Settings → Users → HCPI Centres*. **Leave empty for
-  national users** (they see everything, as before).
-- Users with centres see **only their centres on data screens**: outlets,
-  outlet items, observations, questionnaires (lines and prices), validations
-  (and lines).
+!!! note "Updated in December 2026"
+    Officers can now **read every centre** and **change only their own**. In
+    November they could see only their own centres.
+
+- Set it in *Data Collection → Centre Assignments* (senior statisticians), or on
+  the user: *Settings → Users & Companies → Users → HCPI Centres tab*. **Leave empty
+  for national users** (they see and change everything, as before).
+- Users with centres can **change only their centres** on data screens: outlets,
+  outlet items, observations, questionnaires and validations. Other centres
+  are read-only.
+- Lists open with the **My centres** filter on, and the top bar shows the user's
+  centres.
 - **Dashboards show everything** and open on the user's own centres. An **Area**
   selector switches between *National*, *My centres* and any single centre:
   - CPI dashboard: the centre's CPI, divisions, trend and growth come from the
@@ -159,4 +166,4 @@ no effect there.
 | Range tolerance / lowest / highest plausible price | Item → Collection tab | empty (use default) |
 | Collection frequency | Item → Collection tab | Once per period |
 | `hcpi_item.basket_period_start` | System parameter | empty (all history) |
-| HCPI Centres | User form | empty (national) |
+| HCPI Centres | Data Collection → Centre Assignments, or the user form | empty (national) |
