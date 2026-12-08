@@ -1,8 +1,81 @@
 # Updating a Country Deployment
 
-Each country runs its own HCPI deployment off its own branch — Uganda on `ug_18`, Kenya on `ke_18`, Tanzania on `tz_18`, Zanzibar on `zar_18` (see [Country Variants](../understanding-the-codebase/country-variants.md) for the full map). "Updating" a deployment means pulling the latest commits for **that country's branch** from the canonical EAC repo and restarting the service so the new code loads.
+Each country runs its own HCPI deployment off its own branch — Uganda on `ug_18`, Kenya on `ke_18`, Tanzania on `tz_18`, Zanzibar on `zar_18` (see [Country Variants](../understanding-the-codebase/country-variants.md) for the full map). "Updating" a deployment means pulling the latest commits for **that country's branch** from the canonical EAC repo, **updating the modules** so the database picks up the changes, and restarting the service so the new code loads.
 
-This page is the routine for doing that safely. Every command below uses two shell variables — the deployment folder and its config file — so the same commands work whether your install lives in `/opt/hcpi`, `/opt/cpi18`, or anywhere else.
+There are two ways: [one command](#the-short-way-sudo-hcpi-update) that does it all (recommended on servers), or [the same steps by hand](#the-long-way-step-by-step).
+
+## The short way: `sudo hcpi update`
+
+```bash
+sudo hcpi check     # what an update would bring; changes nothing
+sudo hcpi update    # asks once, then does everything
+```
+
+`hcpi update` does this, in order:
+
+1. Shows what is new and which modules will be updated, and asks before going on.
+2. Stops HCPI, then backs up the database and the filestore.
+3. Gets the new code of the branch the server already uses.
+4. Updates the modules that changed.
+5. Starts HCPI and checks that the login page answers.
+
+It ends with the version, the modules updated, the time offline and the backup file. Run it when nobody is entering data.
+
+**If the module update fails, it puts the old code and the database back by itself** and starts HCPI again. If it cannot, it prints the commands to do it by hand. If the update worked but the login page does not answer, it does not go back: it tells you which log to read.
+
+It refuses to start while indices or background jobs are running, or if somebody changed code files on the server.
+
+### Install the command (once per server)
+
+The server must be able to read the EAC repo on GitHub ([Step 1](#step-1-ssh-access-to-github-from-wsl-first-time-only) and [Step 2](#step-2-add-the-eac-remote-first-time-only), set up for the Linux user that runs HCPI). Replace `BRANCH` with `ug_18`, `ke_18`, `tz_18` or `zar_18`, and change the folder and the user `hcpi` if yours are different:
+
+```bash
+cd /opt/hcpi/custom/HCPI
+sudo -u hcpi git fetch eac BRANCH
+sudo -u hcpi git show FETCH_HEAD:scripts/hcpi > /tmp/hcpi
+sudo bash /tmp/hcpi install
+```
+
+Then do the first update with **all** modules:
+
+```bash
+sudo hcpi update --modules all
+```
+
+!!! warning "Why all modules the first time"
+    The command remembers the version the database was last updated to, and works out from there which modules changed. The first time it has nothing to compare with, so it assumes the database matches the code on the server. If somebody ran `git pull` before without updating the modules, those changes would be missed. After the first time, plain `sudo hcpi update` is enough.
+
+### Options
+
+| Option | What it does |
+|---|---|
+| `--modules all` | Updates every installed module, not only the ones that changed |
+| `--modules a,b` | Updates only the modules you name |
+| `--service NAME` | For servers where the systemd service is not called `hcpi`, such as `odoo` or `cpi18` ([how to find the name](#step-8-restart)) |
+| `--no-pull` | Uses the code already on the server. For when somebody has already run `git pull` |
+| `--no-filestore` | Backs up the database but not the attachments. Faster |
+| `-y` | Does not ask before starting |
+
+`hcpi --help` lists the rest.
+
+!!! tip "Keep an eye on the disk"
+    Each update leaves a full backup in the `backups` folder of the deployment (`/opt/hcpi/backups`). Nothing is deleted automatically and free space is not checked first, so look with `df -h` before an update and move old backups elsewhere.
+
+??? note "It says…"
+    - **`no systemd service 'hcpi'`**: the service has another name. Use `--service NAME`.
+    - **`could not fetch`**: the server cannot read the EAC repo. See [Step 1](#step-1-ssh-access-to-github-from-wsl-first-time-only).
+    - **`files were changed on this server`**: somebody edited the code on the server. See the warning in [Step 3](#step-3-check-the-current-branch).
+    - **`computations or jobs are running`**: wait for them to finish, then run it again.
+    - **`This command has a newer version`**: run the `install` line it shows.
+
+## The long way: step by step
+
+The rest of this page does the same by hand: for local machines, for servers that do not run HCPI as a service, or when you want to check each step.
+
+!!! warning "`git pull` alone is not enough"
+    The pull only changes the files on disk. New fields, screens, menus, access rights and reports live in the database, and they only appear after the modules are updated. **After every pull, do [Step 7](#step-7-update-the-modules).**
+
+Every command below uses two shell variables — the deployment folder and its config file — so the same commands work whether your install lives in `/opt/hcpi`, `/opt/cpi18`, or anywhere else.
 
 !!! info "Set `$INSTALL` and `$CONF` at the top of your session"
     Before running any of the steps below, set these two variables. They persist for the rest of the shell session and every later command picks them up:
@@ -301,21 +374,104 @@ git pull --ff-only eac "$BR"
 ??? note "`git pull` reports conflicts or refuses to fast-forward"
     The deployment has commits that aren't on `eac` (someone edited on the server). Inspect what diverged with `git log --oneline eac/"$BR"..HEAD`, then either push those commits to a branch for review or stash them. Don't force the pull — you'd lose server-side work.
 
-## Step 7: Apply model or view changes (when needed)
+## Step 7: Update the modules
 
-Pure Python logic changes load on restart alone. But if the pulled commits touched **models/fields, views (XML), security, or data files**, you must upgrade the affected modules once so the database schema and views update:
+Do this after **every** pull. It makes Odoo re-read all the module files and write the new fields, screens, menus, access rights and reports into the database. There are two ways to do it, and you only need one:
+
+| | Use it when |
+|---|---|
+| [Option A: one command](#option-a-one-command-updates-everything) (recommended) | You are already in the terminal after the pull. Updates every module in one go. |
+| [Option B: from inside HCPI](#option-b-from-inside-hcpi-apps-screen) | You prefer to do it in the browser, as an administrator. |
+
+Either way, do it when nobody is entering data, and make sure the Step 5 backup exists first.
+
+### Option A: one command updates everything
+
+**On a server (systemd)**, stop the service, update all modules, then start it again. Use an account that has `sudo`: if you switched to the Odoo user for the backup, type `exit` first, and set `INSTALL` and `CONF` again if they are empty.
+
+```bash
+SERVICE=hcpi                          # edit to match this deployment's unit name (see Step 8)
+RUN_USER=$(grep '^db_user' "$CONF" | awk -F'=' '{print $2}' | xargs)
+
+sudo systemctl stop "$SERVICE"
+if sudo -u "$RUN_USER" "$INSTALL/venv/bin/python" "$INSTALL/odoo/odoo-bin" \
+    -c "$CONF" -u all --stop-after-init --no-http --logfile=
+then sudo systemctl start "$SERVICE"
+else echo "UPDATE FAILED: see the messages above"
+fi
+```
+
+The service only starts again if the update worked.
+
+**On a local machine**, stop Odoo first (`Ctrl+C` in its terminal), then:
 
 ```bash
 source "$INSTALL/venv/bin/activate"
-python "$INSTALL/odoo/odoo-bin" -c "$CONF" -u hcpi_index --stop-after-init   # name the changed module(s), comma-separated
+python "$INSTALL/odoo/odoo-bin" -c "$CONF" -u all --stop-after-init --no-http --logfile=
+echo "exit code: $?"                  # 0 means the update finished
 ```
 
-!!! tip "Not sure what changed?"
-    `git diff --stat HEAD@{1} HEAD` shows the files the pull brought in. If any are under a module's `models/`, `views/`, `security/`, or `data/`, upgrade that module. When in doubt, `-u all` is safe but slower.
+| Part | What it does |
+|---|---|
+| `-u all` | Updates every installed module: the shared HCPI modules, the country modules and Odoo's own |
+| `--stop-after-init` | Exits when the update is done instead of staying up as a server |
+| `--no-http` | Does not open the web port during the update |
+| `--logfile=` | Shows the progress in the terminal instead of the log file set in `$CONF` |
+
+It can take several minutes. Let it finish, and do not close the terminal. A good run shows `Modules loaded.` and `Registry loaded` near the end. `WARNING` lines are normal, even long ones. If you see `CRITICAL`, `Failed to load registry`, `UPDATE FAILED`, or an exit code other than `0`, the update failed: do not carry on, and use the rollback section in [Step 5](#step-5-back-up-the-database-and-filestore).
+
+??? note "Faster: update only the HCPI modules, or only the ones that changed"
+    `-u all` also updates Odoo's own modules, which a pull of the HCPI repo does not change. To update only the modules in the HCPI repo, build the list from the folder and use it in place of `all`:
+
+    ```bash
+    cd "$INSTALL/custom/HCPI"
+    MODS=$(ls -d */__manifest__.py | xargs -n1 dirname | paste -sd,)
+    echo "$MODS"                      # base_import_inherit,hcpi_brand,hcpi_coicop,...
+    ```
+
+    Then run the same command with `-u "$MODS"`. Modules in the list that are not installed are skipped.
+
+    To see which modules the last pull touched:
+
+    ```bash
+    git diff --name-only HEAD@{1} HEAD | cut -d/ -f1 | sort -u
+    ```
+
+    You can name just those, separated by commas (`-u hcpi_index,hcpi_dashboard`). Odoo also updates the modules that depend on them. If in doubt, use `-u all`.
+
+### Option B: from inside HCPI (Apps screen)
+
+This does the same update from the browser. You need an administrator account (**Administration: Settings**).
+
+1. **Restart HCPI first** ([Step 8](#step-8-restart)), so it is running the code you just pulled. Without the restart, the update runs with the old code.
+2. Log in and open **Apps** from the main menu.
+3. In the search box, remove the **Apps** filter by clicking its **×**. The HCPI modules stay hidden while it is on.
+4. Click the arrow at the right end of the search box and choose **Installed**.
+
+    ![Apps screen with the Apps filter removed and the Installed filter chosen](img/update-apps-filter.png)
+
+5. Switch to the **list** view (the icon with lines, top right).
+6. Tick the box in the table header to select every module, then click **Upgrade** at the top.
+
+    ![All installed modules selected in the list, with the Upgrade button at the top](img/update-apps-upgrade.png)
+
+7. Wait. It can take several minutes, and the page reloads by itself when the update is done. Do not click **Upgrade** again or close the tab.
+
+!!! warning "Only upgrade modules marked Installed"
+    Do not click **Activate**: it installs extra Odoo apps that HCPI does not use. The blue **Upgrade** buttons on apps that are not installed only open Odoo's pricing page.
+
+??? note "To update just one module"
+    Search for its name (for example `HCPI DASHBOARD`) with the **Apps** filter removed, click the three dots on its card and choose **Upgrade**. Modules that depend on it are updated too.
+
+??? note "The page shows an error or times out"
+    - **HCPI does not open, or shows errors, after the restart.** The new code may need database changes that are not there yet. Use [Option A](#option-a-one-command-updates-everything), which does not need the site to be working.
+    - **The browser times out during the update.** The update may still be running on the server. Check the log for `Modules loaded.` before trying again.
 
 ## Step 8: Restart
 
-Restart so the running process picks up the new code. **Local development** is the default below; production servers running under systemd are in the collapsed section.
+Restart so the running process picks up the new code. If you used Option A on a server, the service is already started with the new code: just check its status and the log. If you used Option B, you restarted before updating, so there is nothing more to do here.
+
+**Local development** is the default below; production servers running under systemd are in the collapsed section.
 
 ```bash
 source "$INSTALL/venv/bin/activate"
@@ -333,15 +489,7 @@ Watch the log as it boots — `Registry loaded` with no `CRITICAL`/`Failed to lo
     sudo systemctl status  "$SERVICE"     # should show "active (running)"
     ```
 
-    If you ran the `-u` upgrade in Step 7, do it through the service account or stop the service first so two processes don't touch the database at once. `RUN_USER` is whichever Linux user the unit runs as — usually the same as `db_user` from `$CONF`:
-
-    ```bash
-    RUN_USER=$(grep '^db_user' "$CONF" | awk -F'=' '{print $2}' | xargs)
-    sudo systemctl stop "$SERVICE"
-    sudo -u "$RUN_USER" "$INSTALL/venv/bin/python" "$INSTALL/odoo/odoo-bin" \
-        -c "$CONF" -u hcpi_index --stop-after-init
-    sudo systemctl start "$SERVICE"
-    ```
+    Never run the Step 7 update command while the service is up: two processes would be changing the same database. Stop the service first, as Option A shows.
 
     Follow the logs with `sudo journalctl -u "$SERVICE" -f` (or `tail -f` on the `logfile` set in the conf).
 
@@ -376,6 +524,7 @@ Watch the log as it boots — `Registry loaded` with no `CRITICAL`/`Failed to lo
         **4. If none of the above match**, the install was started manually. Stop and restart it the same way:
 
         ```bash
+        RUN_USER=$(grep '^db_user' "$CONF" | awk -F'=' '{print $2}' | xargs)
         sudo -u "$RUN_USER" kill "$PID"
         sudo -u "$RUN_USER" nohup "$INSTALL/venv/bin/python" "$INSTALL/odoo/odoo-bin" \
             -c "$CONF" >/dev/null 2>&1 &
@@ -418,14 +567,20 @@ git rev-parse HEAD > "$INSTALL/backups/git-head-${TS}.txt"
 
 git fetch eac && git pull --ff-only eac "$BR"
 
-# apply + restart (local)
-source "$INSTALL/venv/bin/activate"
-python "$INSTALL/odoo/odoo-bin" -c "$CONF" -u <changed_module> --stop-after-init
-python "$INSTALL/odoo/odoo-bin" -c "$CONF"
+# update ALL modules + restart (server)
+SERVICE=hcpi                                     # see Step 8 for how to find your unit name
+sudo systemctl stop "$SERVICE"
+if sudo -u "$DB_USER" "$INSTALL/venv/bin/python" "$INSTALL/odoo/odoo-bin" \
+    -c "$CONF" -u all --stop-after-init --no-http --logfile=
+then sudo systemctl start "$SERVICE"
+else echo "UPDATE FAILED: see the messages above"
+fi
+sudo systemctl status "$SERVICE"
 
-# apply + restart (server)
-# SERVICE=hcpi                                   # see Step 8 systemd note for how to find your unit name
-# sudo systemctl restart "$SERVICE"
+# update ALL modules + restart (local: stop Odoo with Ctrl+C first)
+# source "$INSTALL/venv/bin/activate"
+# python "$INSTALL/odoo/odoo-bin" -c "$CONF" -u all --stop-after-init --no-http --logfile=
+# python "$INSTALL/odoo/odoo-bin" -c "$CONF"
 ```
 
 | If you want to… | See |
