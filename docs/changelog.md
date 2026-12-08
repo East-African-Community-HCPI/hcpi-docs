@@ -17,6 +17,22 @@ see the rest.
 
 ## December 2026
 
+### Imputation, units and price upload (8 December)
+
+- **Imputed prices follow the item's own last price.** It moves with the price change of the
+  closest similar items that were collected: the same item in other outlets, then its
+  elementary aggregate, and so on up. The line says which prices were used.
+  *Data Collection → Data Validation → Impute missing prices*
+- **Units convert.** Millilitres to litres, dozens, gross and weighed liquids are converted. A
+  price whose unit cannot be converted is not used, and the line says why.
+  *Data Collection → a questionnaire line*
+- **Large changes are always reviewed.** A price that moved 20% or more is flagged, even in a
+  month with many large changes.
+- **Price upload.** The second visit has its own quantity and unit. Download a new template:
+  it carries an Outlet Item ID, so products that share a code are never mixed up.
+  *Data Collection → Upload Collected Prices*
+- **Updating a server is one command:** `sudo hcpi update`.
+
 ### Reports, weekly questionnaires and assignments (8 December)
 
 - **Word report.** The monthly CPI publication, laid out like the Uganda release, with text,
