@@ -44,7 +44,8 @@ see the rest.
 - **Price upload.** The second visit has its own quantity and unit. Download a new template:
   it carries an Outlet Item ID, so products that share a code are never mixed up.
   *Data Collection → Upload Collected Prices*
-- **Updating a server is one command:** `sudo hcpi update`.
+- **Updating a server is one command:** `sudo hcpi update`
+  ([how to install and use it](next-steps/updating-deployments.md#the-short-way-sudo-hcpi-update)).
 
 ### Reports, weekly questionnaires and assignments (8 December)
 
