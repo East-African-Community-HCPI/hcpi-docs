@@ -2,6 +2,11 @@
 
 Welcome to the HCPI (Harmonized Consumer Price Index) documentation. HCPI is a comprehensive system for collecting and analyzing price data, used by EAC Statistics bodies.
 
+## What's New
+
+- [Changelog](changelog.md): what changed, and where to see it
+- [Matrix of events](guides/matrix-of-events.md): how to use it, and what to export
+
 ## What is HCPI?
 
 HCPI is built on [Odoo 18](https://www.odoo.com/documentation/18.0/) and enables statistical organizations to:
@@ -14,11 +19,6 @@ HCPI is built on [Odoo 18](https://www.odoo.com/documentation/18.0/) and enables
 ## Live Version
 
 You can explore a live instance of the Ugandan version at [https://uboscpi.ubos.org/odoo](https://uboscpi.ubos.org/odoo). Other versions for other countries are hosted on their specific links
-
-## What's New
-
-- [Changelog](changelog.md): what changed, and where to see it
-- [Matrix of events](guides/matrix-of-events.md): how to use it, and what to export
 
 ## Getting Started
 
@@ -52,7 +52,3 @@ See **[Getting the Code](getting-started/getting-the-code.md)** for the full wal
 ## Need Help?
 
 If you encounter issues during installation or usage, please refer to the specific installation guide for your platform or consult the [Odoo 18 documentation](https://www.odoo.com/documentation/18.0/).
-
-## User Manual
-
-Download the user manual here: [User Manual](User_Manual_EAC_CPI_Software_PS_March_2023.pdf)
