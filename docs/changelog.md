@@ -17,6 +17,29 @@ see the rest.
 
 ## December 2026
 
+### Reports, weekly questionnaires and assignments (8 December)
+
+- **Word report.** The monthly CPI publication, laid out like the Uganda release, with text,
+  tables and charts filled in. Edit it in Word before releasing.
+  *Dashboard → Dashboard → Download → Word report*
+- **Excel and PDF show the published tables.** Index, annual % change and monthly % change
+  over 13 months, and annual averages. An annual average is the average of the 12 monthly
+  indices of a calendar or financial year; its % change compares it with the year before.
+  *Dashboard → Dashboard → Download*
+- **Less above the dashboards.** Area, month and type of inflation are under **Filters**.
+  *Dashboard → Dashboard, Operations*
+- **Core, food and energy stay up to date.** They are recomputed with the national indices.
+  Items without an index are left out instead of counting as 0, which changes past levels.
+  *Index → Computations → National Indices*
+- **Weekly questionnaires.** Mark an item "Every week", then create the weekly questionnaires
+  from the monthly one. Accepted weeks are averaged into the monthly price, and the month can
+  go to validation only when its weeks are in.
+  *Data Collection → a monthly questionnaire → Create weekly questionnaires*
+- **Only officers are assigned to centres.** Data collectors keep working on the
+  questionnaires given to them.
+  *Data Collection → Centre Assignments*
+- **User pictures.** The coloured initials show again for users who had a grey picture.
+
 ### Dashboards
 
 - **New headline cards.** National CPI, Core, Food and Energy, each with its index and
