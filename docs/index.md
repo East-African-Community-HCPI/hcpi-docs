@@ -5,6 +5,7 @@ Welcome to the HCPI (Harmonized Consumer Price Index) documentation. HCPI is a c
 ## What's New
 
 - [Changelog](changelog.md): what changed, and where to see it
+- [From price collection to the CPI](guides/price-to-index-walkthrough.md): every step of a month, with pictures
 - [Matrix of events](guides/matrix-of-events.md): how to use it, and what to export
 
 ## What is HCPI?

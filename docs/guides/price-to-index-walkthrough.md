@@ -1,316 +1,387 @@
-# From a collected price to the published index: a walkthrough
+# From price collection to the CPI
 
-This guide follows **one month of prices** through the system, screen by screen:
-which button to press, who presses it, and **what to do when a price is wrong** at
-each step. The screenshots are from the Uganda system (June 2026, Arua), taken on a
-copy of the database so that nothing real was changed.
+This guide takes **one month of prices** from the market to the published CPI. Each step
+says who does it, where to click, and what to do when something is wrong.
 
-```text
- COLLECTION                              VALIDATION (one per centre and month)             INDEX
- ─────────────────────────────────────   ───────────────────────────────────────────────   ─────────────────
- 1 Create      2 Approve   3 Collect     5 Validate   6 Review      7 Validate  8 Impute     11 Compute the
-   question-     (Draft →    prices        (checks)     flagged       Inliers     9 Finalize     index
-   naires        Price       4 Submit                   prices                    10 Promote   12 Check the
-                 Survey)       & check                                                         dashboards
+```mermaid
+flowchart LR
+    A["<b>1. Collect</b><br/>create, assign,<br/>price, check"] --> B["<b>2. Validate</b><br/>outliers, inliers,<br/>missing prices"]
+    B --> C["<b>3. Compute</b><br/>missing prices,<br/>four updates"]
+    C --> D["<b>4. See the CPI</b><br/>dashboard,<br/>reports"]
 ```
 
-| Who | Does |
-|---|---|
-| **Supervisor** | creates and assigns questionnaires, approves them, checks submitted prices, sends them back or on to validation |
-| **Collector** | prices the items (mobile app or web), submits |
-| **Senior statistician** | runs the validation, accepts / rejects flagged prices, imputes, finalizes, promotes, computes the index |
+| Part | Steps | Who | Where |
+|---|---|---|---|
+| **1. Collect** | 1 to 6 | Supervisor and collector | Data Collection |
+| **2. Validate** | 7 to 12 | Senior statistician | Data Collection → Data Validations |
+| **3. Compute** | 13 and 14 | Senior statistician | Indices → Computations |
+| **4. See the CPI** | 15 and 16 | Anyone with access to the dashboard | Dashboard |
+
+!!! note "About the example"
+    The pictures come from a demonstration copy of the Uganda system, for the Fort Portal
+    centre. Names of people and outlets were replaced, and the July 2026 prices and figures
+    are **made up**. We follow one price, rice in *Market 1*, all the way to the CPI.
+
+!!! tip "A menu is missing?"
+    Click the **+** at the end of the top menu. If it is not there either, your account does
+    not have that access.
 
 ---
 
-## Part 1 · Collection (the questionnaire)
+## Part 1 · Collect the prices
 
-A **questionnaire** is one outlet's list of items for one month. It moves through
-**Draft → Price Survey → Standardization → Validation → Done**; the bar at the top
-right of the questionnaire always shows where it is.
+A **questionnaire** is one outlet's list of items for one month. The bar at its top right
+shows where it is: **Draft → Price Survey → Standardization → Validation**.
 
-![Questionnaires list](img/price-flow/01-questionnaires.png)
+### Step 1 · Create the questionnaires
 
-### Step 1 · Create the month's questionnaires (supervisor)
+**Supervisor** · *Data Collection → Bulk Questionnaires*
 
-*Data Collection → Bulk Questionnaires.* Choose the **consumption segment** (centre)
-and the **collection date**, then **Create Questionnaires**. One questionnaire is made
-per outlet, with a line for every active item of that outlet. Items priced twice a
-month get their own questionnaire.
+1. Choose the **Consumption Segment** (the centre).
+2. Choose a **Collection Date** in the month.
+3. Click **Create Questionnaires**.
 
-![Bulk questionnaires](img/price-flow/02-bulk-questionnaires.png)
+![Creating the questionnaires](img/price-to-cpi/create.png)
 
-Then *Data Collection → Assign Questionnaires* to give them a **data collector** and a
-**supervisor**.
+Each outlet in the centre gets one questionnaire, with all its active items. Do this once per
+centre and month.
 
-![Assign questionnaires](img/price-flow/03-assign-questionnaires.png)
+### Step 2 · Assign them
 
-> Kenya, Tanzania and Zanzibar have their own versions of these two screens (by zone,
-> region or collection centre); the steps are the same.
+**Supervisor** · *Data Collection → Assign Questionnaires*
 
-### Step 2 · Approve (supervisor) · Draft → Price Survey
+1. Click in **Questionnaires**, then **Search More...**
+2. Search for the centre and month, tick the questionnaires, and click **Select**. The box at
+   the top ticks the whole page; click **Select all** to take every page.
+3. Choose the **Data Collector** and the **Data Supervisor**.
+4. Click **Assign Questionnaires**.
 
-Open the questionnaire and press **Approve**. It needs a collector and a supervisor.
-The questionnaire now appears on the collector's phone. (**Cancel** is also here, for
-a questionnaire that should not be collected.)
+![Choosing the questionnaires to assign](img/price-to-cpi/assign.png)
 
-Many at once: in the questionnaire list, filter **To approve (draft)**, tick the
-questionnaires (or the box at the top for all) and press **Approve selected**.
+### Step 3 · Approve them
 
-![Bulk buttons in the questionnaire list](img/price-flow/01b-bulk-buttons.png)
+**Supervisor** · *Data Collection → Data Collection*
 
-![Questionnaire in Draft](img/price-flow/04-questionnaire-draft.png)
+1. In the search box, choose the filter **To approve (draft)** and remove the grouping.
+2. Tick the questionnaires.
+3. Click **Approve selected**.
 
-### Step 3 · Collect the prices (collector) · Price Survey
+![Approving many questionnaires](img/price-to-cpi/approve.png)
 
-On the phone (or on the web, in the questionnaire's lines), each item gets a
-**price**, the **quantity** and **unit** it was priced for, and a **collection code**
-when there is no price (**T** temporarily missing, **P** permanently missing) or
-something to explain (season, rise / drop confirmed). Items priced twice a month get
-one price per visit.
+The collector can now work on them, on the phone or on the web.
 
-**Wrong price at this step?** The system checks each price **as it is typed**: the
-*Range Check* badge compares it with the outlet's last price (± 30%) and shows
-**In range**, **Above range** or **Below range**. It never blocks: if the price is
-right, keep it and add a remark; if not, correct it there and then.
+### Step 4 · Enter the prices
 
-![Questionnaire in Price Survey](img/price-flow/05-questionnaire-survey.png)
+**Collector** · mobile app, or *Data Collection → Data Collection → open the questionnaire*
 
-Inside a line you see each visit's price, the price converted to the standard
-quantity, and the expected range:
+For each item, enter:
 
-![A price line](img/price-flow/06-price-line.png)
+- the **quantity** and **unit** that were priced;
+- the **price**;
+- a **collection code** if there is no price, or something to explain. The most used are
+  **T** (temporarily missing), **P** (permanently missing), **RC** (rise confirmed) and
+  **DC** (drop confirmed).
 
-### Step 4 · Submit, then check (collector → supervisor) · Price Survey → Standardization
+On the web, click the item, then **Add Observation**.
 
-- The **collector** submits (on the web: **Submit for checking**).
-- The questionnaire then shows a yellow banner, *Waiting for the supervisor*. The
-  supervisor's list filter for these is **Waiting to be checked**.
+![Entering the price of rice](img/price-to-cpi/enter-price.png)
 
-![Questionnaire waiting to be checked](img/price-flow/07-questionnaire-standardization.png)
+Here, 2 kg of rice cost 11,600. The standard quantity is 1 kg, so the system works out
+**5,800 per kg**.
 
-The supervisor presses **Check prices**. One screen shows every price next to the
-**last price**, the **change** and the **range check**, problems first:
+**The system checks each price as it is entered.** It never blocks a price.
 
-- prices **outside the expected range** are already ticked to be sent back;
-- items with **neither a price nor a code** are ticked too (they were not collected);
-- everything else is unticked.
-
-![Check prices](img/price-flow/08-check-prices.png)
-
-Then:
-
-| You decide | Press | What happens |
+| Check | Compares the price with | Shows |
 |---|---|---|
-| Some prices are wrong | adjust the ticks, pick a **reason** (e.g. *Unit or quantity looks wrong*; a line can have its own), optionally a message, then **Send ticked prices back** | the questionnaire goes back to the collector (**Price Survey**) with a red banner listing what to re-check; the lines are marked in red with their reason, and the collector's phone shows the same summary |
-| Everything is right | untick (or **Untick all**), then **All good: send to validation** | the prices go to this centre's **Data Validation** for the month |
+| **Range Check** | The last price, plus or minus 30% | In range, Above range or Below range |
+| **Unusual vs history** | The lowest and highest price of the past 24 months, with 10% to spare | A tick, and the reason under *Why unusual* |
 
-In the example (Fort Portal, October 2026) the screen shows 22 prices outside the
-range at once, e.g. charcoal at 1.41 against 1,347 last time: clearly a unit error to
-send back before it reaches validation.
+![The checks on a questionnaire](img/price-to-cpi/entry-checks.png)
 
-![Sent back to the collector](img/price-flow/08c-sent-back.png)
+If a flagged price is wrong, correct it. If it is right, keep it and add a code or a remark.
+When everything is entered, click **Submit for checking**.
 
-Shortcuts: **Send to validation** on the questionnaire skips the check screen; in
-the list, **Send selected to validation** does it for many questionnaires at once.
-Already sent by mistake? While the validation is still in **Draft**,
-**Take back from validation** brings the questionnaire back.
+### Step 5 · Check the prices
 
-> Kenya has an extra *Review* step before standardization; there **Check prices**
-> works the same, and *All good* approves the questionnaire for standardization.
+**Supervisor** · *Data Collection → Data Collection → filter* **Waiting to be checked**
+
+Open the questionnaire and click **Check prices**. Problems are at the top. Prices outside the
+range, and items with neither a price nor a code, are already ticked to be sent back.
+
+![Check prices](img/price-to-cpi/check-prices.png)
+
+In this example:
+
+| Item | What the supervisor sees | Decision |
+|---|---|---|
+| Beef | 1,900 against 18,000 last time | Typing mistake: **send back** |
+| Dried kapenta | 210,000 against 20,285 | Wrong quantity: **send back** |
+| Local ghee | 36,000 against 26,000, with the code *Rise confirmed* | Real rise: **untick** |
+| Goat meat | No price, with the code *Temporarily Missing* | Nothing to do |
+| Millet flour | No price and no code | Not collected: **send back** |
+
+**If some prices are wrong:** choose the reason, add a message if useful, and click
+**Send ticked prices back**. The collector sees what to check again, corrects it, and submits
+again.
+
+![What the collector sees](img/price-to-cpi/sent-back.png)
+
+**If everything is right:** untick what is still ticked, and click
+**All good: send to validation**.
+
+![All good](img/price-to-cpi/all-good.png)
+
+### Step 6 · Send the rest to validation
+
+**Supervisor** · *Data Collection → Data Collection → filter* **Waiting to be checked**
+
+To send many checked questionnaires together, tick them and click **Send selected to
+validation**.
+
+!!! warning "Check them first"
+    This button sends the prices **as they are**, including those outside the range.
+
+Sent one too early? Open it and click **Take back from validation**. This works until
+validation starts (step 7).
 
 ---
 
-## Part 2 · Validation (one per centre and month)
+## Part 2 · Validate the prices
 
-*Data Collection → Data Validations.* All submitted questionnaires of a centre and
-month land in **one validation** (e.g. *Arua/June/2026*). It has four steps, shown in
-the bar at the top right and explained in the blue banner, which always says
-**what to do next**. Only the next button is highlighted.
+All the questionnaires of a centre and month arrive in **one validation**, for example
+*Fortportal/July/2026*. Open it from *Data Collection → Data Validations*. The blue box always
+says what to do next.
 
-![Validations list](img/price-flow/09-validations-list.png)
+Wait until all the centre's questionnaires have arrived before you start.
 
-![Validation in Draft](img/price-flow/10-validation-draft.png)
+### Step 7 · Run the checks
 
-**Every price gets one flag, with the reason in words** (column *Why*):
+**Senior statistician** · open the validation and click **Run checks**
+
+![A new validation](img/price-to-cpi/validation-draft.png)
+
+Every price is compared with the month before and gets a flag. The column **Why** gives the
+reason.
 
 | Flag | Meaning |
 |---|---|
-| **OK** | normal price change |
-| **Outlier** | change outside the limits worked out from this month's changes |
-| **Extreme change** | among the very largest / smallest changes this month |
-| **Inlier** | exactly the same price 12 months in a row (was it really collected?) |
-| **Imputed** | no usable price; filled in from similar items |
-| **No price** | missing, temporarily missing, or rejected (will be imputed) |
+| **OK** | A normal change. Our rice went from 5,500 to 5,800 (+5.5%), so it is OK |
+| **Outlier** | The change is outside this month's limits for the centre |
+| **Extreme change** | One of the largest rises or falls of the month, or more than 5 times higher or lower than last month |
+| **Inlier** | Exactly the same price for 12 months in a row (found in step 9) |
+| **No price** | Missing or rejected. It is filled in step 10 |
+| **Imputed** | Filled in by the system (step 10) |
 
-### Step 5 · Run checks (statistician) · Draft → Validation  *(step 1 of 4)*
+### Step 8 · Review the outliers
 
-Press **Run checks**. The system computes each price's change against last month and
-flags outliers and extreme changes.
+**Senior statistician** · click **Review flagged prices**
 
-### Step 6 · Review the flagged prices *(step 2 of 4)*
+![Prices to review](img/price-to-cpi/review.png)
 
-The banner says how many need a decision. Press **Review flagged prices**: a list of
-just those prices.
+Click the magnifier to see the price history, then decide:
 
-![Validation after the checks](img/price-flow/11-validation-checked.png)
-
-![Flagged prices to review](img/price-flow/12-review-list.png)
-
-Every flagged row has two buttons: a green **✓ (accept)** and a red **✗ (reject)**.
-✓ takes one click; ✗ opens a short dialog with a reason already picked (*Unit or
-quantity error*, *Typing error*, *Wrong item*, *Not really collected*…). The
-magnifier 🔍 shows the details and the last 12 months of prices.
-
-| Decision | When | What happens |
+| The price is | Do this | Result |
 |---|---|---|
-| **Accept price** | the price is right (e.g. a real price rise) | it is used as collected |
-| **Reject price** | the price is wrong (typing or unit error) | **a note is required**; the collected price is kept on file, and the line is treated as missing and **imputed** in step 8 |
-| type the correct price, then **Re-check flags** | you know the right value (an obvious typing error) | the change is written in the note automatically and the flags are re-computed |
+| **Right** | Click the green **✓** | It is used as collected |
+| **Wrong**, and you do not know the right one | Click the red **✗** and choose a reason | It is treated as missing and filled in step 10 |
+| **Wrong**, and you know the right one | Click the magnifier, type the price, and close | A note of the change is kept. Click **Re-check flags** afterwards |
 
-![Price details](img/price-flow/13-price-details.png)
+![Details of a price](img/price-to-cpi/details.png)
 
-![Reject a price: pick a reason](img/price-flow/13b-reject-dialog.png)
+Here, rice in *Market 2* was entered as 55,000 instead of 5,500. It is rejected as a typing
+error.
 
-Many lines? In the list, filter or group them, tick the box at the top to select all,
-then **Accept selected** / **Reject selected**. Every decision records who and when,
-and can be undone with **Undo decision** until the validation is finished.
+For many prices at once, tick them and click **Accept selected** or **Reject selected**.
 
-In the example, Arua's June data has many **unit errors** (e.g. rice at 6,369,426
-against 4,111 last month): those were rejected with the note *"Unit error: price is
-for a bag / wrong quantity"*, and the few genuine changes accepted.
+When nothing is left to review, click **Next: review inliers**.
 
-![After the review](img/price-flow/14-reviewed.png)
+### Step 9 · Review the inliers
 
-When nothing needs a decision, press **Next: review inliers**.
+**Senior statistician** · click **Review flagged prices** again
 
-### Step 7 · Review inliers *(step 3 of 4)*
+An inlier has not changed for 12 months. Was it really collected, or copied from last month?
+Accept or reject it as in step 8. An accepted inlier is not flagged again for 6 months.
 
-Inliers are prices that did not change for **12 months in a row**. Check they were
-really collected (not copied from last month). Accept or reject them the same way.
-An accepted inlier is **not flagged again for 6 months**.
+![Inliers](img/price-to-cpi/inliers.png)
 
-![Inliers to review](img/price-flow/16-inliers-done.png)
+### Step 10 · Fill in the missing prices
 
-Then press **Impute missing prices**.
+**Senior statistician** · click **Impute missing prices**
 
-### Step 8 · Impute *(step 4 of 4)*
+The system first shows how many prices are missing, and why. Click **Proceed with
+Imputation**.
 
-**Impute missing prices** first shows a preview: how many prices are missing and why (temporarily
-missing, permanently missing, not collected). Confirm to fill them in.
+![Before imputing](img/price-to-cpi/impute-preview.png)
 
-![Impute preview](img/price-flow/17-impute-preview.png)
+It looks for prices to use in this order, and stops at the first that works: the same item in
+other outlets, then items in the same elementary aggregate, micro class, sub class, class,
+group and division, then other centres.
 
-Each missing or rejected price is estimated from the price change of, in order: the
-same item in other outlets → the same elementary aggregate → micro class → sub class →
-… → another centre. The *Why* column says which one was used.
+### Step 11 · Check the filled prices
 
-![Imputed prices](img/price-flow/18-imputed.png)
+**Senior statistician** · do this **before** you click Finalize
 
-- A few lines may stay **without a price** (no similar item had prices). The banner
-  says how many; they are left out of the index.
-- Rejected more prices after imputing? Press **Re-impute**.
-- A **permanently missing (P)** item should be **replaced**: a **To replace** button
-  appears on the validation; see *Replacements* in
-  [the change note](../changes/replacements-upload-map-offline.md).
+1. Click **Imputed** at the top. Compare **Price** with **Previous Price** on each line.
 
-### Step 9 · Finalize · Imputation → Done
+    ![Imputed prices](img/price-to-cpi/imputed.png)
 
-Press **Finalize** when you are satisfied. The validation is closed.
+    !!! warning "An imputed price can be far off"
+        This happens when the outlets or items it is based on have very different prices. If the
+        price does not make sense, click the magnifier and type a better one.
 
-![Finalized](img/price-flow/19-finalized.png)
+2. Click **No price** at the top (it may be under **More**). These lines could not be filled.
+   Type a price for each one.
 
-### Step 10 · Promote to Observations
+    ![Lines without a price](img/price-to-cpi/no-price.png)
 
-Press **Promote to Observations**. This copies the validated (and imputed) prices
-into the price history the index is computed from. The screen lists every price:
-**New** (no price on file for this month yet) or **Conflict** (a price is already on
-file, e.g. from an upload). Conflicts default to **Use Validated**; switch a row to
-**Keep Existing** to leave that one untouched. Then **Promote**.
+    !!! warning "Do not leave these empty"
+        If an item had a price last month and has none this month, **the whole month is not
+        computed**, for any centre.
 
-![Promote to observations](img/price-flow/20-promote-wizard.png)
+3. Items marked **To replace** are permanently missing. The imputed price is only temporary:
+   [replace the product](../changes/replacements-upload-map-offline.md).
 
-Imputed prices stay marked as imputed in the history and in the Excel export.
+### Step 12 · Finalize and promote
 
-![Promoted](img/price-flow/21-promoted.png)
+**Senior statistician**
 
-**Wrong price found after promotion?** Change it in *Outlets → Price Data* (it is
-then no longer marked imputed), or **Reset to Draft** the validation, fix it, and go
-through the steps and **Promote** again (conflicts → *Use Validated*). Then recompute
-the index (step 11).
+1. Click **Finalize**. The validation is closed.
+2. Click **Promote to Observations**, then **Promote**.
 
----
+![Promote](img/price-to-cpi/promote.png)
 
-## Part 3 · The index
+Promoting copies the prices into the price history that the index uses. Until you do this, the
+index does not see them. If the month already has prices, they are listed as **Conflicts**:
+choose **Use Validated** (the default) or **Keep Existing**.
 
-### Step 11 · Compute the index (statistician)
-
-*Indices → Computations*, **in this order**, each with **New → Start Update**:
-
-1. **Update EA Indices**
-2. **Update Basket COICOP Indices**
-3. **Update Basket Indices**
-4. **Update National Indices**
-
-Each waits for the previous one; if one is still running, the system says so and
-offers **Release running job & retry** when a job is stuck.
-
-![EA index update](img/price-flow/22-ea-update.png)
-
-### Step 12 · Check the result
-
-- **Operations dashboard**: how far the month has got (issued → submitted →
-  validated → promoted → in the index), per centre, and what is still missing.
-- **CPI dashboard**: annual and monthly inflation, what drove it, divisions, movers.
-- **Price Review Reports** (Data Collection menu): outliers & inliers, imputed and
-  rejected prices, across validations.
-
-![Operations dashboard](img/price-flow/23-operations.png)
+**Repeat steps 7 to 12 for every centre.**
 
 ---
 
-## Quick reference: which button, when
+## Part 3 · Compute the index
 
-| Where you are | Status | Press | Who |
-|---|---|---|---|
-| Questionnaire | Draft | **Approve** (list: **Approve selected**), or **Cancel** | Supervisor |
-| Questionnaire | Price Survey | enter prices, then **Submit for checking** | Collector |
-| Questionnaire | Standardization | **Check prices** → *Send ticked prices back* or *All good: send to validation* (list: **Send selected to validation**) | Supervisor |
-| Questionnaire | Validation | (**Take back from validation**, only while its validation is in Draft) | Supervisor |
-| Validation | Draft | **Run checks** | Statistician |
-| Validation | Validation | ✓ / ✗ on each flagged price (or **Review flagged prices**, select, *Accept / Reject selected*) → **Next: review inliers** | Statistician |
-| Validation | Inlier Validation | ✓ / ✗ on inliers → **Impute missing prices** | Statistician |
-| Validation | Imputation | (**Re-impute**) → **Finalize** | Statistician |
-| Validation | Done | **Promote to Observations** → **Promote** | Statistician |
-| Indices → Computations | – | EA → Basket COICOP → Basket → National, each **Start Update** | Statistician |
+### Step 13 · Check that nothing is missing
+
+**Senior statistician** · *Indices → Computations → Missing Prices*
+
+Choose the month and click **Check**. The list shows each missing price, its centre, and why it
+is missing.
+
+![Missing prices](img/price-to-cpi/missing.png)
+
+Go on when it says **No missing prices**. If some are missing:
+
+1. Open the centre's validation. If it is already **Done**, click **Reset to Draft**. Your
+   decisions are kept.
+2. Click **Run checks**, then **No price**, and type the missing prices.
+3. Go through the steps again to **Promote**, and keep **Use Validated**.
+
+### Step 14 · Run the four updates
+
+**Senior statistician** · *Indices → Computations*
+
+Open each one **in this order** and click **Start Update**:
+
+| Order | Update | What it computes |
+|---|---|---|
+| 1 | **Update EA Indices** | Each elementary aggregate in each centre, from the prices |
+| 2 | **Update Basket COICOP Indices** | Micro class up to division, in each centre |
+| 3 | **Update Basket Indices** | The CPI of each centre |
+| 4 | **Update National Indices** | The national CPI |
+
+![The Computations menu](img/price-to-cpi/computations.png)
+
+Wait for **Completed** before you start the next one. The first two take the longest: several
+minutes each.
+
+![An update running](img/price-to-cpi/running.png)
+
+The national update also refreshes the special indices (such as core, food and energy) and the
+classification indices, which can take a few more minutes. You do not need to run those
+separately. If your country uses domestic indices, also run **Update Domestic Indices**.
 
 ---
 
-## What I noticed while writing this (worth deciding)
+## Part 4 · See the CPI
 
-1. **Fixed: the outlier limits could be blown open by the errors themselves.** The
-   limits are computed from the month's own price changes; in Arua June 2026 the unit
-   errors pushed the upper limit to **587× the previous price**, so a sorghum price
-   going from 2,805 to 1,394,700 was flagged **OK**. Now any price more than **5×** (or
-   under **⅕**) of last month's is always an *extreme change*, with the reason "probably
-   a unit or typing error", and is kept out of the limit calculation. On Arua the limits
-   became 0.39–1.91 and no impossible price passes; on Gulu the number of flags stayed
-   about the same. The 5 is a setting (`hcpi_data_collection.sanity_ratio`; 0 = off).
-2. **Done: rejecting a questionnaire was roundabout** (a list, reasons typed per line,
-   then a hidden *Actions → Reject Observations*, and the reasons never reached the
-   collector's phone). Now: **Check prices** (step 4). Original note: **Reject** opens a list, you type
-   reasons per line, then use the hidden *Actions → Reject Observations*. A simple
-   dialog ("reason" + pick the lines) would be clearer. (A reject dialog exists in the
-   code but nothing opens it.)
-3. **Done: two different "Validate" buttons.** Renamed *Send to validation* and *Run
-   checks*; also *Submit for checking*, *Next: review inliers*, *Impute missing prices*.
-   Original note: *Validate Prices* (questionnaire: send to
-   validation) and *Validate* (validation: run the checks) sound the same. Suggested
-   names: **Send to validation** and **Run checks**.
-4. **Inlier decisions are many.** Arua had 364 inliers to decide on in one month. The
-   bulk *Accept selected* handles it, but a rule (e.g. accept automatically when the
-   collector confirmed "unchanged") could reduce the work.
-5. **The index computations are four separate screens** to run in order. A single
-   **Compute index for <month>** button that runs the four in sequence would avoid
-   mistakes.
+### Step 15 · Open the dashboard
 
-Tell me which of these to change.
+*Dashboard → Dashboard*
+
+Click **Filters** to choose the area, the month, and annual or monthly inflation.
+
+![The CPI on the dashboard](img/price-to-cpi/dashboard.png)
+
+- The **cards** show the national CPI, core, food and energy. Click a percentage for the detail.
+- Below them are the **trend** since the start of the series, the **divisions** and the **centres**.
+- **Filters → Area** shows the CPI of one centre.
+
+Every index, at every level, is also listed in the **Indices** menus.
+
+!!! question "The new month is not there?"
+    The dashboard shows complete months only. Go back to step 13. To follow a month still in
+    progress, open *Dashboard → Operations*.
+
+### Step 16 · Explain and share it
+
+| To get | Go to |
+|---|---|
+| The CPI publication in Word, to edit and release | Dashboard → Download → **Word report** |
+| The index and inflation tables | Dashboard → Download → **Excel tables** or **PDF** |
+| What moved, and in which centre (Uganda) | [Matrix of events](matrix-of-events.md) |
+| All prices and indices in one workbook | Indices → Export Excel Workbook |
+
+---
+
+## The rice price, from start to finish
+
+| Level | June 2026 | July 2026 | Change |
+|---|---:|---:|---:|
+| Rice in *Market 1*, 1 kg | 5,500 | 5,800 | +5.5% |
+| *Other rice* (elementary aggregate), Fort Portal | 141.03 | 142.17 | +0.8% |
+| Food and non-alcoholic beverages, Fort Portal | 145.17 | 146.03 | +0.6% |
+| CPI of Fort Portal | 142.91 | 143.51 | +0.4% |
+| **National CPI** | **141.64** | **141.97** | **+0.2%** |
+
+*Other rice* rose less than the rice in *Market 1* because it also includes *Market 3*, where
+rice fell to 5,300, and the imputed price of *Market 2* (5,544). Above that, each level is a
+weighted average, so one price counts for less and less.
+
+For the formulas, see [How the calculations work](../concepts/how-calculations-work.md).
+
+---
+
+## Which button, when
+
+| Status | Button | Who |
+|---|---|---|
+| Questionnaire in **Draft** | Approve | Supervisor |
+| Questionnaire in **Price Survey** | Submit for checking | Collector |
+| Questionnaire in **Standardization** | Check prices, then *Send ticked prices back* or *All good: send to validation* | Supervisor |
+| Validation in **Draft** | Run checks | Senior statistician |
+| Validation in **Validation** | Review flagged prices, then *Next: review inliers* | Senior statistician |
+| Validation in **Inlier Validation** | Review flagged prices, then *Impute missing prices* | Senior statistician |
+| Validation in **Imputation** | Check *Imputed* and *No price*, then *Finalize* | Senior statistician |
+| Validation in **Done** | Promote to Observations | Senior statistician |
+| All centres promoted | Missing Prices, then the four updates | Senior statistician |
+
+## A wrong price found later
+
+| Where you are | What to do |
+|---|---|
+| The questionnaire is in validation, and validation has not started | Open the questionnaire, click **Take back from validation**, then **Check prices** |
+| The validation is in progress | Correct or reject the price there (step 8) |
+| The prices are already promoted | Click **Reset to Draft** on the validation, correct the price, go through the steps again and **Promote**. Then run the four updates again |
+
+## Differences between countries
+
+- **Kenya** has one more status, **Review**, after Price Survey. The collector clicks **Submit
+  for Review**. In *Check prices*, **All good** moves the questionnaire to Standardization. Then
+  click **Send to validation**.
+- **Bulk Questionnaires** and **Assign Questionnaires** also ask for a zone in Kenya, a district
+  in Tanzania, and a collection centre in Zanzibar.
+- **Items priced twice a month** have their own questionnaire, with one price per visit. The two
+  prices are averaged.
+- **Items priced every week** have weekly questionnaires. Click **Create weekly questionnaires**
+  on the monthly one. After checking a week, the supervisor adds it to the month. The month can
+  go to validation only when all its weeks are added or cancelled.
