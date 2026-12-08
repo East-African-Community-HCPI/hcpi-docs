@@ -17,6 +17,19 @@ see the rest.
 
 ## December 2026
 
+### Sending prices to validation (8 December)
+
+- **Only supervisors send prices to validation.** The *Send to validation* button is gone from
+  the questionnaire. Supervisors use **Check prices**, then **All good: send to validation**, or
+  send several together from the list. Collectors cannot do it from the mobile app either.
+  *Data Collection → Data Collection → a questionnaire*
+- **Check prices works for supervisors without an email address.**
+- **Clearer message for lines without a price.** It now says when a missing price stops the
+  whole month from being computed, and when the item is only left out.
+  *Data Collection → Data Validation → step 4*
+- **Imputation uses other centres only after their checks have been run,** so a mistyped price
+  there is not used.
+
 ### Imputation, units and price upload (8 December)
 
 - **Imputed prices follow the item's own last price.** It moves with the price change of the

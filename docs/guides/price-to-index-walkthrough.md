@@ -215,7 +215,9 @@ Imputation**.
 
 It looks for prices to use in this order, and stops at the first that works: the same item in
 other outlets, then items in the same elementary aggregate, micro class, sub class, class,
-group and division, then other centres.
+group and division, then other centres whose checks have been run. The item's own last price
+is moved by the price change found there. With nothing to compare with, the last price is
+repeated.
 
 ### Step 11 · Check the filled prices
 
@@ -225,16 +227,19 @@ group and division, then other centres.
 
     ![Imputed prices](img/price-to-cpi/imputed.png)
 
-    !!! warning "An imputed price can be far off"
-        This happens when the outlets or items it is based on have very different prices. If the
-        price does not make sense, click the magnifier and type a better one.
+    !!! tip "If an imputed price does not make sense"
+        It follows the price changes of similar items, so a wrong price that was accepted can
+        affect it. Click the magnifier to see which prices were used, and type a better one if
+        needed.
 
-2. Click **No price** at the top (it may be under **More**). These lines could not be filled.
-   Type a price for each one.
+2. Click **No price** at the top (it may be under **More**).
+    - Rejected after imputing: click **Re-impute**.
+    - Never had a price: type one if you have it. Otherwise the item is left out of the index
+      until it gets one.
 
     ![Lines without a price](img/price-to-cpi/no-price.png)
 
-    !!! warning "Do not leave these empty"
+    !!! warning "Do not leave an item empty if it had a price last month"
         If an item had a price last month and has none this month, **the whole month is not
         computed**, for any centre.
 
@@ -377,7 +382,7 @@ For the formulas, see [How the calculations work](../concepts/how-calculations-w
 
 - **Kenya** has one more status, **Review**, after Price Survey. The collector clicks **Submit
   for Review**. In *Check prices*, **All good** moves the questionnaire to Standardization. Then
-  click **Send to validation**.
+  click **Check prices** again, and **All good: send to validation**.
 - **Bulk Questionnaires** and **Assign Questionnaires** also ask for a zone in Kenya, a district
   in Tanzania, and a collection centre in Zanzibar.
 - **Items priced twice a month** have their own questionnaire, with one price per visit. The two
