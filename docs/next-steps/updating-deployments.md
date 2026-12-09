@@ -2,16 +2,22 @@
 
 Each country runs its own HCPI deployment off its own branch — Uganda on `ug_18`, Kenya on `ke_18`, Tanzania on `tz_18`, Zanzibar on `zar_18` (see [Country Variants](../understanding-the-codebase/country-variants.md) for the full map). "Updating" a deployment means pulling the latest commits for **that country's branch** from the canonical EAC repo, **updating the modules** so the database picks up the changes, and restarting the service so the new code loads.
 
-There are two ways: [one command](#the-short-way-sudo-hcpi-update) that does it all (recommended on servers), or [the same steps by hand](#the-long-way-step-by-step).
+There are two ways: [one command](#the-short-way-one-command) that does it all (recommended on servers), or [the same steps by hand](#the-long-way-step-by-step).
 
-## The short way: `sudo hcpi update`
+## The short way: one command
+
+The command is a file in the HCPI code, `scripts/hcpi`. There is nothing to install:
 
 ```bash
-sudo hcpi check     # what an update would bring; changes nothing
-sudo hcpi update    # asks once, then does everything
+sudo /opt/hcpi/custom/HCPI/scripts/hcpi check     # what an update would bring; changes nothing
+sudo /opt/hcpi/custom/HCPI/scripts/hcpi update    # asks once, then does everything
 ```
 
-`hcpi update` does this, in order:
+Change `/opt/hcpi/custom/HCPI` if the code is in another folder. If the file is not there yet, do [the first update](#the-first-update-on-a-server) once.
+
+The EAC Secretariat server (`secretariat` branch, Odoo 19) works the same way. The command is already installed there, so `sudo hcpi update` is enough.
+
+`update` does this, in order:
 
 1. Shows what is new and which modules will be updated, and asks before going on.
 2. Stops HCPI, then backs up the database and the filestore.
@@ -25,7 +31,9 @@ It ends with the version, the modules updated, the time offline and the backup f
 
 It refuses to start while indices or background jobs are running, or if somebody changed code files on the server.
 
-### Install the command (once per server)
+### The first update on a server
+
+A server whose code is older than 8 December 2026 does not have the file yet. Take it from GitHub and run it once. This first update also brings the file into the code folder.
 
 The server must be able to read the EAC repo on GitHub ([Step 1](#step-1-ssh-access-to-github-from-wsl-first-time-only) and [Step 2](#step-2-add-the-eac-remote-first-time-only), set up for the Linux user that runs HCPI). Replace `BRANCH` with `ug_18`, `ke_18`, `tz_18` or `zar_18`, and change the folder and the user `hcpi` if yours are different:
 
@@ -33,17 +41,20 @@ The server must be able to read the EAC repo on GitHub ([Step 1](#step-1-ssh-acc
 cd /opt/hcpi/custom/HCPI
 sudo -u hcpi git fetch eac BRANCH
 sudo -u hcpi git show FETCH_HEAD:scripts/hcpi > /tmp/hcpi
-sudo bash /tmp/hcpi install
-```
-
-Then do the first update with **all** modules:
-
-```bash
-sudo hcpi update --modules all
+sudo bash /tmp/hcpi update --modules all
 ```
 
 !!! warning "Why all modules the first time"
-    The command remembers the version the database was last updated to, and works out from there which modules changed. The first time it has nothing to compare with, so it assumes the database matches the code on the server. If somebody ran `git pull` before without updating the modules, those changes would be missed. After the first time, plain `sudo hcpi update` is enough.
+    The command remembers the version the database was last updated to, and works out from there which modules changed. The first time it has nothing to compare with, so it assumes the database matches the code on the server. If somebody ran `git pull` before without updating the modules, those changes would be missed. After the first time, leave out `--modules all`.
+
+??? note "Optional: a shorter name"
+    To type `sudo hcpi update` from anywhere, run this once:
+
+    ```bash
+    sudo /opt/hcpi/custom/HCPI/scripts/hcpi install
+    ```
+
+    It puts a copy in `/usr/local/bin` that only root can change. That is also the safer choice on a server where other people can use the `hcpi` account, because the file in the code folder can be changed from that account and you run it with `sudo`.
 
 ### Options
 
@@ -56,7 +67,7 @@ sudo hcpi update --modules all
 | `--no-filestore` | Backs up the database but not the attachments. Faster |
 | `-y` | Does not ask before starting |
 
-`hcpi --help` lists the rest.
+`scripts/hcpi --help` lists the rest.
 
 !!! tip "Keep an eye on the disk"
     Each update leaves a full backup in the `backups` folder of the deployment (`/opt/hcpi/backups`). Nothing is deleted automatically and free space is not checked first, so look with `df -h` before an update and move old backups elsewhere.
@@ -66,7 +77,7 @@ sudo hcpi update --modules all
     - **`could not fetch`**: the server cannot read the EAC repo. See [Step 1](#step-1-ssh-access-to-github-from-wsl-first-time-only).
     - **`files were changed on this server`**: somebody edited the code on the server. See the warning in [Step 3](#step-3-check-the-current-branch).
     - **`computations or jobs are running`**: wait for them to finish, then run it again.
-    - **`This command has a newer version`**: run the `install` line it shows.
+    - **`This command has a newer version`**: only if you installed the shorter name. Run the `install` line it shows.
 
 ## The long way: step by step
 
