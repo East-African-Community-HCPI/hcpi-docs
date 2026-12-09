@@ -44,6 +44,37 @@ sudo -u hcpi git show FETCH_HEAD:scripts/hcpi > /tmp/hcpi
 sudo bash /tmp/hcpi update --modules all
 ```
 
+The same file can also be downloaded from this site, which is handy when you want the command before git works on the server:
+
+```bash
+curl -fsSL -o /tmp/hcpi https://east-african-community-hcpi.github.io/hcpi-docs/scripts/hcpi
+curl -fsSL https://east-african-community-hcpi.github.io/hcpi-docs/scripts/hcpi.sha256 | (cd /tmp && sha256sum -c -)
+sudo bash /tmp/hcpi check
+```
+
+`sha256sum` must print `hcpi: OK`. The update itself still gets the new code from the EAC repo with git, so the server needs read access to it either way.
+
+??? note "Server behind a firewall that blocks port 22"
+    The HCPI repo is private, so the server needs a key or a token to read it. A read-only **deploy key** is the simplest. When the firewall lets out HTTPS (443) but not SSH (22), GitHub also answers SSH on port 443. As the user that runs HCPI:
+
+    ```bash
+    ssh-keygen -t ed25519 -f ~/.ssh/hcpi_deploy -N "" -C "hcpi deploy key"
+    cat ~/.ssh/hcpi_deploy.pub     # add on GitHub: repo Settings > Deploy keys, read-only
+    cat >> ~/.ssh/config <<'EOF'
+    Host github.com
+      HostName ssh.github.com
+      Port 443
+      User git
+      IdentityFile ~/.ssh/hcpi_deploy
+      IdentitiesOnly yes
+    EOF
+    ssh -T git@github.com          # "Hi East-African-Community-HCPI/HCPI! You've successfully authenticated..."
+    ```
+
+    The `eac` remote stays `git@github.com:East-African-Community-HCPI/HCPI.git`.
+
+    If the firewall decrypts HTTPS (TLS inspection), `curl` and `git` fail with a certificate error. Ask for the server, or GitHub, to be left out of the inspection rather than turning certificate checks off.
+
 !!! warning "Why all modules the first time"
     The command remembers the version the database was last updated to, and works out from there which modules changed. The first time it has nothing to compare with, so it assumes the database matches the code on the server. If somebody ran `git pull` before without updating the modules, those changes would be missed. After the first time, leave out `--modules all`.
 
