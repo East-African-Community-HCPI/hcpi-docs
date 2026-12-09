@@ -1835,22 +1835,22 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#the-short-way-sudo-hcpi-update" class="md-nav__link">
+  <a href="#the-short-way-one-command" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The short way: sudo hcpi update
+        The short way: one command
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="The short way: sudo hcpi update">
+    <nav class="md-nav" aria-label="The short way: one command">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#install-the-command-once-per-server" class="md-nav__link">
+  <a href="#the-first-update-on-a-server" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Install the command (once per server)
+        The first update on a server
       
     </span>
   </a>
@@ -2764,22 +2764,22 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#the-short-way-sudo-hcpi-update" class="md-nav__link">
+  <a href="#the-short-way-one-command" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The short way: sudo hcpi update
+        The short way: one command
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="The short way: sudo hcpi update">
+    <nav class="md-nav" aria-label="The short way: one command">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#install-the-command-once-per-server" class="md-nav__link">
+  <a href="#the-first-update-on-a-server" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Install the command (once per server)
+        The first update on a server
       
     </span>
   </a>
@@ -2987,12 +2987,15 @@
 
 <h1 id="updating-a-country-deployment">Updating a Country Deployment</h1>
 <p>Each country runs its own HCPI deployment off its own branch — Uganda on <code>ug_18</code>, Kenya on <code>ke_18</code>, Tanzania on <code>tz_18</code>, Zanzibar on <code>zar_18</code> (see <a href="../../understanding-the-codebase/country-variants/">Country Variants</a> for the full map). "Updating" a deployment means pulling the latest commits for <strong>that country's branch</strong> from the canonical EAC repo, <strong>updating the modules</strong> so the database picks up the changes, and restarting the service so the new code loads.</p>
-<p>There are two ways: <a href="#the-short-way-sudo-hcpi-update">one command</a> that does it all (recommended on servers), or <a href="#the-long-way-step-by-step">the same steps by hand</a>.</p>
-<h2 id="the-short-way-sudo-hcpi-update">The short way: <code>sudo hcpi update</code></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>sudo<span class="w"> </span>hcpi<span class="w"> </span>check<span class="w">     </span><span class="c1"># what an update would bring; changes nothing</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>sudo<span class="w"> </span>hcpi<span class="w"> </span>update<span class="w">    </span><span class="c1"># asks once, then does everything</span>
+<p>There are two ways: <a href="#the-short-way-one-command">one command</a> that does it all (recommended on servers), or <a href="#the-long-way-step-by-step">the same steps by hand</a>.</p>
+<h2 id="the-short-way-one-command">The short way: one command</h2>
+<p>The command is a file in the HCPI code, <code>scripts/hcpi</code>. There is nothing to install:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>sudo<span class="w"> </span>/opt/hcpi/custom/HCPI/scripts/hcpi<span class="w"> </span>check<span class="w">     </span><span class="c1"># what an update would bring; changes nothing</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>sudo<span class="w"> </span>/opt/hcpi/custom/HCPI/scripts/hcpi<span class="w"> </span>update<span class="w">    </span><span class="c1"># asks once, then does everything</span>
 </code></pre></div>
-<p><code>hcpi update</code> does this, in order:</p>
+<p>Change <code>/opt/hcpi/custom/HCPI</code> if the code is in another folder. If the file is not there yet, do <a href="#the-first-update-on-a-server">the first update</a> once.</p>
+<p>The EAC Secretariat server (<code>secretariat</code> branch, Odoo 19) works the same way. The command is already installed there, so <code>sudo hcpi update</code> is enough.</p>
+<p><code>update</code> does this, in order:</p>
 <ol>
 <li>Shows what is new and which modules will be updated, and asks before going on.</li>
 <li>Stops HCPI, then backs up the database and the filestore.</li>
@@ -3003,20 +3006,25 @@
 <p>It ends with the version, the modules updated, the time offline and the backup file. Run it when nobody is entering data.</p>
 <p><strong>If the module update fails, it puts the old code and the database back by itself</strong> and starts HCPI again. If it cannot, it prints the commands to do it by hand. If the update worked but the login page does not answer, it does not go back: it tells you which log to read.</p>
 <p>It refuses to start while indices or background jobs are running, or if somebody changed code files on the server.</p>
-<h3 id="install-the-command-once-per-server">Install the command (once per server)</h3>
+<h3 id="the-first-update-on-a-server">The first update on a server</h3>
+<p>A server whose code is older than 8 December 2026 does not have the file yet. Take it from GitHub and run it once. This first update also brings the file into the code folder.</p>
 <p>The server must be able to read the EAC repo on GitHub (<a href="#step-1-ssh-access-to-github-from-wsl-first-time-only">Step 1</a> and <a href="#step-2-add-the-eac-remote-first-time-only">Step 2</a>, set up for the Linux user that runs HCPI). Replace <code>BRANCH</code> with <code>ug_18</code>, <code>ke_18</code>, <code>tz_18</code> or <code>zar_18</code>, and change the folder and the user <code>hcpi</code> if yours are different:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">cd</span><span class="w"> </span>/opt/hcpi/custom/HCPI
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>sudo<span class="w"> </span>-u<span class="w"> </span>hcpi<span class="w"> </span>git<span class="w"> </span>fetch<span class="w"> </span>eac<span class="w"> </span>BRANCH
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>sudo<span class="w"> </span>-u<span class="w"> </span>hcpi<span class="w"> </span>git<span class="w"> </span>show<span class="w"> </span>FETCH_HEAD:scripts/hcpi<span class="w"> </span>&gt;<span class="w"> </span>/tmp/hcpi
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>sudo<span class="w"> </span>bash<span class="w"> </span>/tmp/hcpi<span class="w"> </span>install
-</code></pre></div>
-<p>Then do the first update with <strong>all</strong> modules:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>sudo<span class="w"> </span>hcpi<span class="w"> </span>update<span class="w"> </span>--modules<span class="w"> </span>all
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>sudo<span class="w"> </span>bash<span class="w"> </span>/tmp/hcpi<span class="w"> </span>update<span class="w"> </span>--modules<span class="w"> </span>all
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Why all modules the first time</p>
-<p>The command remembers the version the database was last updated to, and works out from there which modules changed. The first time it has nothing to compare with, so it assumes the database matches the code on the server. If somebody ran <code>git pull</code> before without updating the modules, those changes would be missed. After the first time, plain <code>sudo hcpi update</code> is enough.</p>
+<p>The command remembers the version the database was last updated to, and works out from there which modules changed. The first time it has nothing to compare with, so it assumes the database matches the code on the server. If somebody ran <code>git pull</code> before without updating the modules, those changes would be missed. After the first time, leave out <code>--modules all</code>.</p>
 </div>
+<details class="note">
+<summary>Optional: a shorter name</summary>
+<p>To type <code>sudo hcpi update</code> from anywhere, run this once:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>sudo<span class="w"> </span>/opt/hcpi/custom/HCPI/scripts/hcpi<span class="w"> </span>install
+</code></pre></div>
+<p>It puts a copy in <code>/usr/local/bin</code> that only root can change. That is also the safer choice on a server where other people can use the <code>hcpi</code> account, because the file in the code folder can be changed from that account and you run it with <code>sudo</code>.</p>
+</details>
 <h3 id="options">Options</h3>
 <table>
 <thead>
@@ -3052,7 +3060,7 @@
 </tr>
 </tbody>
 </table>
-<p><code>hcpi --help</code> lists the rest.</p>
+<p><code>scripts/hcpi --help</code> lists the rest.</p>
 <div class="admonition tip">
 <p class="admonition-title">Keep an eye on the disk</p>
 <p>Each update leaves a full backup in the <code>backups</code> folder of the deployment (<code>/opt/hcpi/backups</code>). Nothing is deleted automatically and free space is not checked first, so look with <code>df -h</code> before an update and move old backups elsewhere.</p>
@@ -3064,7 +3072,7 @@
 <li><strong><code>could not fetch</code></strong>: the server cannot read the EAC repo. See <a href="#step-1-ssh-access-to-github-from-wsl-first-time-only">Step 1</a>.</li>
 <li><strong><code>files were changed on this server</code></strong>: somebody edited the code on the server. See the warning in <a href="#step-3-check-the-current-branch">Step 3</a>.</li>
 <li><strong><code>computations or jobs are running</code></strong>: wait for them to finish, then run it again.</li>
-<li><strong><code>This command has a newer version</code></strong>: run the <code>install</code> line it shows.</li>
+<li><strong><code>This command has a newer version</code></strong>: only if you installed the shorter name. Run the <code>install</code> line it shows.</li>
 </ul>
 </details>
 <h2 id="the-long-way-step-by-step">The long way: step by step</h2>

@@ -3428,25 +3428,32 @@ Imputation</strong>.</p>
 <p><img alt="Before imputing" src="../img/price-to-cpi/impute-preview.png" /></p>
 <p>It looks for prices to use in this order, and stops at the first that works: the same item in
 other outlets, then items in the same elementary aggregate, micro class, sub class, class,
-group and division, then other centres.</p>
+group and division, then other centres whose checks have been run. The item's own last price
+is moved by the price change found there. With nothing to compare with, the last price is
+repeated.</p>
 <h3 id="step-11-check-the-filled-prices">Step 11 · Check the filled prices</h3>
 <p><strong>Senior statistician</strong> · do this <strong>before</strong> you click Finalize</p>
 <ol>
 <li>
 <p>Click <strong>Imputed</strong> at the top. Compare <strong>Price</strong> with <strong>Previous Price</strong> on each line.</p>
 <p><img alt="Imputed prices" src="../img/price-to-cpi/imputed.png" /></p>
-<div class="admonition warning">
-<p class="admonition-title">An imputed price can be far off</p>
-<p>This happens when the outlets or items it is based on have very different prices. If the
-price does not make sense, click the magnifier and type a better one.</p>
+<div class="admonition tip">
+<p class="admonition-title">If an imputed price does not make sense</p>
+<p>It follows the price changes of similar items, so a wrong price that was accepted can
+affect it. Click the magnifier to see which prices were used, and type a better one if
+needed.</p>
 </div>
 </li>
 <li>
-<p>Click <strong>No price</strong> at the top (it may be under <strong>More</strong>). These lines could not be filled.
-   Type a price for each one.</p>
+<p>Click <strong>No price</strong> at the top (it may be under <strong>More</strong>).</p>
+<ul>
+<li>Rejected after imputing: click <strong>Re-impute</strong>.</li>
+<li>Never had a price: type one if you have it. Otherwise the item is left out of the index
+  until it gets one.</li>
+</ul>
 <p><img alt="Lines without a price" src="../img/price-to-cpi/no-price.png" /></p>
 <div class="admonition warning">
-<p class="admonition-title">Do not leave these empty</p>
+<p class="admonition-title">Do not leave an item empty if it had a price last month</p>
 <p>If an item had a price last month and has none this month, <strong>the whole month is not
 computed</strong>, for any centre.</p>
 </div>
@@ -3699,7 +3706,7 @@ weighted average, so one price counts for less and less.</p>
 <ul>
 <li><strong>Kenya</strong> has one more status, <strong>Review</strong>, after Price Survey. The collector clicks <strong>Submit
   for Review</strong>. In <em>Check prices</em>, <strong>All good</strong> moves the questionnaire to Standardization. Then
-  click <strong>Send to validation</strong>.</li>
+  click <strong>Check prices</strong> again, and <strong>All good: send to validation</strong>.</li>
 <li><strong>Bulk Questionnaires</strong> and <strong>Assign Questionnaires</strong> also ask for a zone in Kenya, a district
   in Tanzania, and a collection centre in Zanzibar.</li>
 <li><strong>Items priced twice a month</strong> have their own questionnaire, with one price per visit. The two
