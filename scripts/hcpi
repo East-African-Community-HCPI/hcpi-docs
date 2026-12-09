@@ -1,0 +1,215 @@
+#!/usr/bin/env bash
+# Look after an HCPI server.
+#
+#   sudo hcpi update     get the new version, update the system, restart it
+#   sudo hcpi check      show what an update would bring, change nothing
+#   sudo hcpi install    put this command in /usr/local/bin (once per server)
+#
+# An update backs up, stops Odoo, gets the code of the branch in use, updates the modules that
+# changed, starts Odoo and checks that it answers. If it fails, the server goes back to how it was.
+# First time on a server, in the HCPI code folder, once it has this version of the code:
+#   sudo bash scripts/hcpi install
+#
+# The user, configuration and database are read from the systemd service "hcpi". Modules are the
+# installed ones whose code changed since the last update of THIS database, so it is also right
+# after somebody pulled the code without updating.
+set -euo pipefail
+
+usage(){ sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; cat <<'U'
+
+Options
+  -y, --yes            do not ask
+  --modules a,b        update these modules instead (or: all)
+  --no-pull            use the code already here
+  --no-backup          skip the backup (not on a real server)
+  --no-filestore       back up the database only
+  --force              even if index computations or jobs are running
+  --service NAME       systemd service (default: hcpi)
+  --remote NAME        git remote (default: eac if it exists, else origin)
+Without systemd: --conf FILE, with the commands to stop and start Odoo in HCPI_STOP and HCPI_START.
+U
+}
+
+say(){ printf '\n== %s\n' "$*"; }
+die(){ printf '\nERROR: %s\n' "$*" >&2; exit 1; }
+
+# The whole script is in main() so bash has read it before git replaces this file.
+main(){
+  declare -g check= yes= modules= pull=1 backup=1 filestore=1 force= service=hcpi remote= conf=
+  case "${1:-}" in
+    update) shift;; check) check=1; shift;;
+    install) [[ $EUID -eq 0 ]] || die "use: sudo bash $0 install"
+      # A copy owned by root, not a link: root must not run a file that Odoo's user can change.
+      install -o root -g root -m 755 "$(readlink -f "$0")" /usr/local/bin/hcpi.new && mv /usr/local/bin/hcpi.new /usr/local/bin/hcpi
+      echo "Installed. From now on: sudo hcpi update"; return 0;;
+    -h|--help|help|'') usage; return 0;; *) usage; die "unknown command $1";; esac
+  while [[ $# -gt 0 ]]; do case "$1" in
+    -y|--yes) yes=1;; --no-pull) pull=;; --no-backup) backup=;; --no-filestore) filestore=;;
+    --force) force=1;; --modules|--service|--remote|--conf) [[ $# -gt 1 ]] || die "$1 needs a value"
+      printf -v "${1#--}" %s "$2"; shift;;
+    -h|--help) usage; exit 0;; *) usage; die "unknown option $1";; esac; shift; done
+
+  declare -g root run_user python odoo repo= p
+  if [[ -n "$conf" ]]; then
+    run_user=$(id -un); service=; conf=$(readlink -f "$conf")
+    root=$(dirname "$(dirname "$conf")"); python="$root/venv/bin/python3"; odoo="$root/odoo/odoo-bin"
+    [[ -n "${HCPI_STOP:-}" && -n "${HCPI_START:-}" ]] || [[ -n "$check" ]] || die "--conf needs HCPI_STOP and HCPI_START"
+  else
+    systemctl cat "$service.service" >/dev/null 2>&1 || die "no systemd service '$service'. Use --service NAME, or --conf FILE"
+    run_user=$(systemctl show -p User --value "$service"); run_user=${run_user:-root}
+    declare -g exec_line; exec_line=$(systemctl cat "$service.service" | sed -n 's/^ExecStart=//p' | tail -1)
+    read -r python odoo _ <<<"$exec_line"
+    conf=$(sed -nE 's/.*(-c|--config)[ =]([^ ]+).*/\2/p' <<<"$exec_line")
+    root=$(dirname "$(dirname "$conf")")
+  fi
+  declare -g me=(); [[ "$(id -un)" == "$run_user" ]] || me=(sudo --preserve-env=PGPASSWORD -u "$run_user")
+  declare -g adm=(sudo); [[ $EUID -eq 0 ]] && adm=()
+  "${me[@]}" test -r "$conf" || die "cannot read the configuration $conf"
+
+  opt(){ "${me[@]}" sed -nE "s/^$1[[:space:]]*=[[:space:]]*(.*[^[:space:]])[[:space:]]*\$/\1/p" "$conf" | tail -1 | sed 's/^False$//'; }
+  # The code is the folder of addons_path that holds the HCPI modules (this file may be a copy):
+  # a country server (hcpi_item) or the EAC secretariat server (hcpi_secretariat_hub).
+  for p in $(opt addons_path | tr ',' ' '); do
+    { "${me[@]}" test -d "$p/hcpi_item" || "${me[@]}" test -d "$p/hcpi_secretariat_hub"; } && repo=$p; done
+  [[ -n "$repo" ]] || die "no HCPI code in the addons_path of $conf"
+  declare -g db port host; db=$(opt db_name); port=$(opt http_port); port=${port:-8069}; host=$(opt db_host)
+  [[ -n "$db" && "$db" != *,* ]] || die "the configuration must name one database (db_name)"
+  PGPASSWORD=$(opt db_password); export PGPASSWORD; [[ -n "$PGPASSWORD" ]] || unset PGPASSWORD
+  declare -g pg=(-U "$(opt db_user)"); [[ -n "$host" ]] && pg+=(-h "$host"); [[ -n "$(opt db_port)" ]] && pg+=(-p "$(opt db_port)")
+  # From / so that the other user can always start there.
+  sql(){ (cd / && "${me[@]}" psql "${pg[@]}" -d "$db" -v ON_ERROR_STOP=1 -XAtqc "$1"); }
+  g(){ (cd / && "${me[@]}" git -C "$repo" "$@"); }
+  sql 'SELECT 1' >/dev/null || die "cannot reach the database $db"
+
+  # ---- what is new
+  declare -g branch before target from
+  branch=$(g rev-parse --abbrev-ref HEAD); [[ "$branch" != HEAD ]] || die "no branch is checked out in $repo"
+  [[ -z "$(g status --porcelain --untracked-files=no)" ]] || { g status --short --untracked-files=no; die "files were changed on this server; commit or undo them first"; }
+  before=$(g rev-parse HEAD); target=$before
+  if [[ -n "$pull" ]]; then
+    [[ -n "$remote" ]] || { g remote | grep -qx eac && remote=eac || remote=origin; }
+    g fetch -q "$remote" "$branch" || die "could not fetch $branch from $remote"
+    target=$(g rev-parse FETCH_HEAD)
+    if g merge-base --is-ancestor "$target" "$before"; then target=$before
+    else g merge-base --is-ancestor "$before" "$target" || die "this server has commits that are not on $remote/$branch; sort that out first"; fi
+  fi
+  from=$(sql "SELECT value FROM ir_config_parameter WHERE key = 'hcpi.updated_commit'")
+  if [[ -z "$from" ]] || ! g cat-file -e "$from^{commit}" 2>/dev/null; then
+    from=$before   # first run: the database is taken to match the code that is here
+  fi
+  if [[ -z "$modules" ]]; then
+    declare -g installed dir
+    installed=" $(sql "SELECT name FROM ir_module_module WHERE state IN ('installed', 'to upgrade')" | tr '\n' ' ') "
+    while read -r dir; do
+      [[ -n "$dir" ]] && g cat-file -e "$target:$dir/__manifest__.py" 2>/dev/null || continue
+      if [[ "$installed" == *" $dir "* ]]; then modules+="${modules:+,}$dir"
+      else echo "Note: $dir changed but is not installed here."; fi
+    done < <(g diff --name-only "$from" "$target" | grep / | cut -d/ -f1 | sort -u)
+  fi
+
+  say "$db on port $port, branch $branch, Odoo runs as $run_user"
+  echo "Code now:  $(g log -1 --format='%h %cd %s' --date=short "$before")"
+  echo "Code then: $(g log -1 --format='%h %cd %s' --date=short "$target")"
+  [[ "$from" == "$before" ]] || echo "The database was last updated at ${from:0:7}."
+  if [[ "$from" != "$target" ]]; then echo "New:"; g log --no-merges --format='  - %s' "$from..$target" | sed -n '1,15p;16s/.*/  - .../p'; fi
+  echo "Modules to update: ${modules:-none}"
+  if [[ "$before" == "$target" && -z "$modules" ]]; then echo "Nothing to do."; return; fi
+  [[ -z "$check" ]] || return 0
+
+  # ---- nothing may be running
+  declare -g busy="" t n
+  for t in $(sql "SELECT table_name FROM information_schema.columns WHERE table_schema = 'public' AND column_name = 'state'
+                   AND (table_name LIKE 'hcpi%index_update' OR table_name = 'queue_job')"); do
+    n=$(sql "SELECT count(*) FROM $t WHERE state IN ('processing', 'cancelling', 'started')")
+    [[ "$n" == 0 ]] || busy+=" $t($n)"
+  done
+  [[ -z "$busy" || -n "$force" ]] || die "computations or jobs are running:$busy. Wait for them, or use --force"
+  if [[ -z "$yes" ]]; then
+    read -rp $'\nThe system will be offline for a few minutes. Continue? [y/N] ' n; [[ "$n" == [yY]* ]] || { echo "Nothing changed."; return 0; }
+  fi
+
+  # ---- stop, then back up: nothing entered in between can be lost
+  declare -g stamp dir dump log; stamp=$(date +%Y%m%d-%H%M%S); dir="$root/backups"; dump="$dir/$db-$stamp.dump"; log="$dir/update-$db-$stamp.log"
+  "${me[@]}" mkdir -p "$dir"; "${me[@]}" test -w "$dir" || die "$run_user cannot write in $dir"
+
+  stop(){ if [[ -n "$service" ]]; then "${adm[@]}" systemctl stop "$service"; else bash -c "$HCPI_STOP"; fi; }
+  start(){ if [[ -n "$service" ]]; then "${adm[@]}" systemctl start "$service"; else bash -c "$HCPI_START"; fi; }
+
+  answers(){ for n in $(seq 1 60); do
+      curl -fsS -o /dev/null --max-time 5 "http://127.0.0.1:$port/web/login" 2>/dev/null && return 0; sleep 2; done; return 1; }
+  # From here on, any failure before the database is touched puts the old code back and restarts.
+  declare -g touched=
+  # An EXIT trap: it also sees failures inside functions, which an ERR trap does not.
+  recover(){
+    trap - EXIT INT TERM; set +e
+    if [[ -z "$touched" ]]; then
+      g reset -q --hard "$before"; start
+      die "the update did not start. The system is running again on the old code."
+    fi
+    if [[ -n "$backup" ]]; then
+      say "The update failed. Going back to how it was"
+      "${me[@]}" grep -E ' (CRITICAL|ERROR) |Error: ' "$log" 2>/dev/null | tail -3 | cut -c1-300
+      # Into a new database first: the present one is only removed once the backup is back.
+      old="${db}_restore_${stamp//-/_}"
+      pgq(){ (cd / && "${me[@]}" psql "${pg[@]}" -d postgres -v ON_ERROR_STOP=1 -XAtqc "$1"); }
+      if (cd / && "${me[@]}" createdb "${pg[@]}" "$old" && "${me[@]}" pg_restore "${pg[@]}" --no-owner -j 4 -d "$old" "$dump") \
+         && pgq "ALTER DATABASE \"$db\" RENAME TO \"${old}_failed\"" && pgq "ALTER DATABASE \"$old\" RENAME TO \"$db\"" \
+         && g reset -q --hard "$before" && start && answers; then
+        pgq "DROP DATABASE \"${old}_failed\""
+        die "the update failed, and the system is running again as it was before. Nothing was lost. Details: $log"
+      fi
+    fi
+    cat >&2 <<R
+
+ERROR: the update failed and the system could not be put back automatically. Details: $log
+To go back by hand:
+  cd / && sudo -u $run_user dropdb ${pg[*]} $db && sudo -u $run_user createdb ${pg[*]} $db
+  sudo -u $run_user pg_restore ${pg[*]} --no-owner -j 4 -d $db $dump
+  sudo -u $run_user git -C $repo reset --hard $before
+  and start the system again.
+R
+    [[ -n "$backup" ]] || echo "There is no backup: --no-backup was used." >&2
+    exit 1
+  }
+  trap recover EXIT; trap 'exit 130' INT TERM
+
+  declare -g t0=$SECONDS; say "Stopping"; stop
+  if [[ -n "$backup" ]]; then
+    say "Backing up to $dir"
+    (cd / && "${me[@]}" pg_dump "${pg[@]}" -Fc -f "$dump" "$db")
+    "${me[@]}" sh -c 'echo "$1" > "$2"' _ "$before" "$dir/git-head-$stamp.txt"
+    declare -g data; data=$(opt data_dir); data=${data:-$(getent passwd "$run_user" | cut -d: -f6)/.local/share/Odoo}
+    if [[ -n "$filestore" ]] && "${me[@]}" test -d "$data/filestore/$db"; then
+      "${me[@]}" tar -czf "$dir/filestore-$db-$stamp.tar.gz" -C "$data/filestore" "$db"
+    fi
+  fi
+
+  if [[ "$before" != "$target" ]]; then say "Getting the new code"; g merge -q --ff-only "$target"; fi
+
+  if [[ -n "$modules" ]]; then
+    say "Updating $modules"
+    touched=1
+    (cd / && "${me[@]}" "$python" "$odoo" -c "$conf" -u "$modules" --workers=0 --max-cron-threads=0 --no-http \
+        --stop-after-init --logfile="$log")
+    # Odoo can end normally with modules left half updated.
+    n=$(sql "SELECT string_agg(name, ', ') FROM ir_module_module WHERE state IN ('to upgrade', 'to install', 'to remove')")
+    [[ -z "$n" ]] || { echo "Not updated: $n"; exit 1; }
+  fi
+  sql "INSERT INTO ir_config_parameter (key, value, create_date, write_date) VALUES ('hcpi.updated_commit', '$target', now(), now())
+       ON CONFLICT (key) DO UPDATE SET value = excluded.value, write_date = now()"
+  trap - EXIT INT TERM
+
+  say "Starting"; start
+  answers || die "updated, but the login page does not answer on port $port. Look at $(opt logfile)"
+  n=$(( SECONDS - t0 ))
+  say "HCPI is updated and running"
+  echo "Version:  $(g log -1 --format='%h of %cd' --date=format:'%d %b %Y' HEAD)"
+  echo "Updated:  ${modules:-no module needed it}"
+  echo "Offline:  $((n / 60)) min $((n % 60)) s"
+  [[ -z "$backup" ]] || echo "Backup:   $dump ($("${me[@]}" du -h "$dump" | cut -f1))"
+  [[ ! -f "$log" ]] || n=$("${me[@]}" grep -cE ' (CRITICAL|ERROR) ' "$log" || true)
+  [[ ! -f "$log" || "$n" == 0 ]] || echo "Check:    $n error line(s) in $log"
+  if [[ -f /usr/local/bin/hcpi ]] && ! g show HEAD:scripts/hcpi 2>/dev/null | cmp -s - /usr/local/bin/hcpi; then
+    echo "This command has a newer version: sudo bash $repo/scripts/hcpi install"; fi
+}
+main "$@"; exit
