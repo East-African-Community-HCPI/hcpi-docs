@@ -379,7 +379,7 @@ python odoo/odoo-bin -c conf/hcpi.conf -u all --dev=all
 
 ## Running as a Service (Recommended for Production)
 
-Create a systemd service file for automatic startup:
+Create a systemd service file for automatic startup. The [update command](../next-steps/updating-deployments.md#the-short-way-one-command) can write it for you: `sudo bash /tmp/hcpi service` (see *HCPI is not a service yet* on that page). By hand:
 
 ```bash
 sudo nano /etc/systemd/system/hcpi.service
@@ -397,7 +397,7 @@ Type=simple
 User=your_username
 Group=your_username
 WorkingDirectory=/opt/hcpi
-Environment="PATH=/opt/hcpi/venv/bin"
+Environment="PATH=/opt/hcpi/venv/bin:/usr/local/bin:/usr/bin:/bin"
 ExecStart=/opt/hcpi/venv/bin/python /opt/hcpi/odoo/odoo-bin -c /opt/hcpi/conf/hcpi.conf
 Restart=on-failure
 RestartSec=10

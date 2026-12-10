@@ -78,6 +78,58 @@ sudo bash /tmp/hcpi check
 !!! warning "Why all modules the first time"
     The command remembers the version the database was last updated to, and works out from there which modules changed. The first time it has nothing to compare with, so it assumes the database matches the code on the server. If somebody ran `git pull` before without updating the modules, those changes would be missed. After the first time, leave out `--modules all`.
 
+??? note "It stops with `no systemd service 'hcpi'`: HCPI is not a service yet"
+    The command reads the user, configuration and database from the systemd service `hcpi`. On a server where HCPI was started by hand (with `nohup`, `screen` or `tmux`) there is none, so it stops before doing anything.
+
+    First check whether a service exists under another name:
+
+    ```bash
+    systemctl list-units --type=service --all | grep -iE 'hcpi|odoo|cpi'
+    ```
+
+    If one is listed, say `cpi18.service`, add `--service cpi18` to every command. If none is listed, create the service once:
+
+    ```bash
+    sudo bash /tmp/hcpi service
+    ```
+
+    Use the file downloaded from this site (above) for this: the copy in the code folder only has `service` after the first update. The command:
+
+    - finds the configuration of the HCPI that runs now, or the only one in `/opt/hcpi/conf`. With several (one per country), choose one: `--conf /opt/hcpi/conf/ug.conf`. For a second one, also give it a name of its own: `--service hcpi-ke`
+    - runs Odoo as the user that runs it now, or as the owner of the configuration (`--user NAME` to choose). Never as root.
+    - writes `/etc/systemd/system/hcpi.service`, so HCPI also starts by itself when the server starts
+    - asks before stopping the HCPI that was started by hand, then starts the service and checks that the login page answers. Users are logged out for a few seconds.
+
+    If the service is already there, it shows it and changes nothing. After that, `sudo bash /tmp/hcpi update` works as described above.
+
+    ??? note "The same by hand"
+        Find the command that runs HCPI now: `ps -eo user,args | grep [o]doo-bin`. It shows the user, the python, `odoo-bin` and the configuration after `-c`. Put them in the file below (here: user `hcpi`, the code in `/opt/hcpi`):
+
+        ```bash
+        sudo tee /etc/systemd/system/hcpi.service >/dev/null <<'EOF'
+        [Unit]
+        Description=HCPI
+        After=network.target postgresql.service
+
+        [Service]
+        Type=simple
+        User=hcpi
+        Group=hcpi
+        WorkingDirectory=/opt/hcpi
+        Environment="PATH=/opt/hcpi/venv/bin:/usr/local/bin:/usr/bin:/bin"
+        ExecStart=/opt/hcpi/venv/bin/python3 /opt/hcpi/odoo/odoo-bin -c /opt/hcpi/conf/hcpi.conf
+        Restart=on-failure
+        RestartSec=10
+
+        [Install]
+        WantedBy=multi-user.target
+        EOF
+        sudo systemctl daemon-reload
+        sudo systemctl enable hcpi
+        ```
+
+        Stop the HCPI that runs by hand (`sudo kill PID`, the number from `ps -eo pid,args | grep [o]doo-bin`), then `sudo systemctl start hcpi` and `systemctl status hcpi`.
+
 ??? note "Optional: a shorter name"
     To type `sudo hcpi update` from anywhere, run this once:
 
@@ -104,7 +156,7 @@ sudo bash /tmp/hcpi check
     Each update leaves a full backup in the `backups` folder of the deployment (`/opt/hcpi/backups`). Nothing is deleted automatically and free space is not checked first, so look with `df -h` before an update and move old backups elsewhere.
 
 ??? note "It says…"
-    - **`no systemd service 'hcpi'`**: the service has another name. Use `--service NAME`.
+    - **`no systemd service 'hcpi'`**: the service has another name (use `--service NAME`), or HCPI is not a service yet. See [HCPI is not a service yet](#the-first-update-on-a-server) above.
     - **`could not fetch`**: the server cannot read the EAC repo. See [Step 1](#step-1-ssh-access-to-github-from-wsl-first-time-only).
     - **`files were changed on this server`**: somebody edited the code on the server. See the warning in [Step 3](#step-3-check-the-current-branch).
     - **`computations or jobs are running`**: wait for them to finish, then run it again.

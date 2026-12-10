@@ -17,6 +17,13 @@ see the rest.
 
 ## December 2026
 
+### Servers without an HCPI service (10 December)
+
+- **`sudo hcpi service` makes HCPI a systemd service**, for servers where it was started
+  by hand. The update command needs one. It stops the HCPI that runs by hand (after asking),
+  starts the service and checks that the login page answers.
+  [How](next-steps/updating-deployments.md#the-first-update-on-a-server)
+
 ### Safer validation and promotion (10 December)
 
 - **Published months keep their prices.** When a validation is promoted for a month whose
