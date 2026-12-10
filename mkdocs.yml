@@ -41,6 +41,7 @@ nav:
     - Windows WSL: installation/windows-wsl.md
     - Windows Native: installation/windows-native.md
     - Linux Server: installation/linux.md
+    - Docker (Mac, Windows, Linux): installation/docker.md
   - Concepts:
     - CPI Explained: concepts/cpi-explained.md
     - CPI Concepts: concepts/cpi-concepts.md
