@@ -17,6 +17,25 @@ see the rest.
 
 ## December 2026
 
+### Safer validation and promotion (10 December)
+
+- **Published months keep their prices.** When a validation is promoted for a month whose
+  index is already computed, prices already in the index are kept by default. Choose
+  *Use Validated* on a row only to correct that price on purpose.
+  *Data Collection → Data Validation → Promote to Observations*
+- **Late questionnaires are checked too.** A questionnaire sent after a validation's checks ran
+  is marked: click **Re-check flags** (and **Re-impute** if prices are missing) before
+  **Finalize**. A finalized validation refuses new questionnaires: a statistician uses
+  **Reset to Draft** first.
+- **Finalized prices are locked.** Prices of a Done validation can no longer be changed, and
+  only statisticians type prices in a validation.
+- **Collectors change only their own prices,** and only while the questionnaire is in Price
+  Survey or Standardization.
+- **Archived prices leave the index.** An archived price no longer counts in the
+  elementary aggregate index, and correcting or archiving a price updates the next month's
+  short-term relative.
+- **A price rejected after promotion is taken out** when the validation is promoted again.
+
 ### Sending prices to validation (8 December)
 
 - **Only supervisors send prices to validation.** The *Send to validation* button is gone from
