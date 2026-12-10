@@ -3,6 +3,7 @@
 #
 #   sudo hcpi update     get the new version, update the system, restart it
 #   sudo hcpi check      show what an update would bring, change nothing
+#   sudo hcpi service    make HCPI a systemd service (once per server, if it has none yet)
 #   sudo hcpi install    put this command in /usr/local/bin (once per server)
 #
 # An update backs up, stops Odoo, gets the code of the branch in use, updates the modules that
@@ -15,7 +16,7 @@
 # after somebody pulled the code without updating.
 set -euo pipefail
 
-usage(){ sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; cat <<'U'
+usage(){ sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'; cat <<'U'
 
 Options
   -y, --yes            do not ask
@@ -27,17 +28,128 @@ Options
   --service NAME       systemd service (default: hcpi)
   --remote NAME        git remote (default: eac if it exists, else origin)
 Without systemd: --conf FILE, with the commands to stop and start Odoo in HCPI_STOP and HCPI_START.
+
+service: finds the configuration of the HCPI that runs now, or the only one in conf/.
+  --conf FILE          use this configuration
+  --user NAME          the Linux user Odoo runs as (default: the one running it now, else
+                       the owner of the configuration)
+  --service NAME       name of the service (default: hcpi)
+  -y, --yes            stop an HCPI that was started by hand and start the service, without asking
 U
 }
 
 say(){ printf '\n== %s\n' "$*"; }
 die(){ printf '\nERROR: %s\n' "$*" >&2; exit 1; }
+me=()
+# A value from the configuration file, read as the user Odoo runs as.
+opt(){ "${me[@]}" sed -nE "s/^$1[[:space:]]*=[[:space:]]*(.*[^[:space:]])[[:space:]]*\$/\1/p" "$conf" | tail -1 | sed 's/^False$//'; }
+
+# Write the systemd service that "update" reads its settings from, and start it.
+make_service(){
+  [[ $EUID -eq 0 ]] || die "use: sudo bash $0 service"
+  [[ -d /run/systemd/system ]] || die "systemd is not running here. On WSL, turn it on (see the WSL installation page). Without systemd, update with --conf FILE"
+  if systemctl cat "$service.service" >/dev/null 2>&1; then
+    systemctl cat "$service.service"
+    echo; echo "The service '$service' is already there. Nothing changed."; return 0
+  fi
+  # Odoo processes running now: their configuration, python, odoo-bin and user.
+  local p a c d i py ob found=() pids=() run_py= run_odoo= run_as=
+  for p in $(pgrep -f 'odoo-bin' || true); do
+    mapfile -d '' -t a < "/proc/$p/cmdline" 2>/dev/null || continue
+    d=$(readlink "/proc/$p/cwd" 2>/dev/null) || continue
+    c=; ob=
+    for i in "${!a[@]}"; do case "${a[$i]}" in
+      -c|--config) c=${a[$((i + 1))]:-};; --config=*) c=${a[$i]#--config=};; -c?*) c=${a[$i]#-c};;
+      *odoo-bin) [[ -n "$ob" ]] || ob=${a[$i]};; esac; done
+    [[ -n "$c" && -n "$ob" ]] || continue
+    [[ "$c" == /* ]] || c="$d/$c"; [[ "$ob" == /* ]] || ob="$d/$ob"
+    c=$(readlink -f "$c"); py=${a[0]}
+    [[ "$py" == */* ]] && { [[ "$py" == /* ]] || py="$d/$py"; } || py=
+    found+=("$c")
+    if [[ -n "$conf" && "$c" == "$(readlink -f "$conf")" ]] || [[ -z "$conf" ]]; then
+      pids+=("$p"); [[ -n "$run_py" || -z "$py" ]] || run_py=$py; run_odoo=$(readlink -f "$ob")
+      run_as=$(ps -o user= -p "$p" | tr -d ' ')
+    fi
+  done
+  if [[ -z "$conf" ]]; then
+    if [[ ${#found[@]} -eq 0 ]]; then
+      # Nothing runs: the configurations next to this code, or in /opt/hcpi.
+      local here; here=$(dirname "$(readlink -f "$0")")
+      for c in "$here"/../../../conf/*.conf /opt/hcpi/conf/*.conf; do [[ -f "$c" ]] && found+=("$(readlink -f "$c")"); done
+      pids=()
+    fi
+    mapfile -t found < <(printf '%s\n' "${found[@]}" | sort -u | sed '/^$/d')
+    [[ ${#found[@]} -gt 0 ]] || die "no HCPI configuration found. Use --conf FILE"
+    if [[ ${#found[@]} -gt 1 ]]; then printf '  %s\n' "${found[@]}" >&2
+      die "there is more than one configuration (above). Choose one with --conf FILE, and give each its own --service NAME"; fi
+    conf=${found[0]}
+  fi
+  conf=$(readlink -f "$conf"); [[ -f "$conf" ]] || die "there is no file $conf"
+  local root; root=$(dirname "$(dirname "$conf")")
+  local python=${run_py:-$root/venv/bin/python3} odoo=${run_odoo:-$root/odoo/odoo-bin}
+  [[ -x "$python" ]] || die "no python at $python"
+  [[ -f "$odoo" ]] || die "no odoo-bin at $odoo"
+  [[ "$python$odoo$conf$root" != *[[:space:]]* ]] || die "the paths must not have spaces"
+  user=${user:-${run_as:-$(stat -c %U "$conf")}}
+  id "$user" >/dev/null 2>&1 || die "there is no user $user"
+  [[ "$user" != root ]] || die "Odoo must not run as root. Give the user with --user NAME"
+  me=(sudo -u "$user"); "${me[@]}" test -r "$conf" || die "$user cannot read $conf"
+  local ok=
+  for p in $(opt addons_path | tr ',' ' '); do
+    { "${me[@]}" test -d "$p/hcpi_item" || "${me[@]}" test -d "$p/hcpi_secretariat_hub"; } && ok=1; done
+  [[ -n "$ok" ]] || die "no HCPI code in the addons_path of $conf"
+  local db port; db=$(opt db_name); port=$(opt http_port); port=${port:-8069}
+
+  say "Service '$service'"
+  local unit="/etc/systemd/system/$service.service"
+  cat > "$unit.new" <<UNIT
+[Unit]
+Description=HCPI${db:+ ($db)}
+After=network.target postgresql.service
+
+[Service]
+Type=simple
+User=$user
+Group=$(id -gn "$user")
+WorkingDirectory=$root
+Environment="PATH=$(dirname "$python"):/usr/local/bin:/usr/bin:/bin"
+ExecStart=$python $odoo -c $conf
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+  mv "$unit.new" "$unit"; cat "$unit"
+  systemctl daemon-reload; systemctl enable -q "$service"
+  echo; echo "Written to $unit. It starts by itself when the server starts."
+  [[ -n "$db" && "$db" != *,* ]] || echo "Note: $conf names no single database (db_name). 'hcpi update' needs one."
+
+  if [[ ${#pids[@]} -gt 0 ]]; then
+    echo; echo "HCPI is running now, started by hand (process ${pids[*]})."
+    if [[ -z "$yes" ]]; then
+      read -rp "Stop it and start it as the service? It is offline for a few seconds. [y/N] " a
+      [[ "$a" == [yY]* ]] || { echo "It keeps running. Later, stop it and run: sudo systemctl start $service"; return 0; }
+    fi
+    kill -TERM "${pids[@]}" 2>/dev/null || true
+    for i in $(seq 1 30); do kill -0 "${pids[@]}" 2>/dev/null || break; sleep 1; done
+    ! kill -0 "${pids[@]}" 2>/dev/null || die "it did not stop. Stop it by hand, then: sudo systemctl start $service"
+  elif curl -fsS -o /dev/null --max-time 5 "http://127.0.0.1:$port/web/login" 2>/dev/null; then
+    die "something else already answers on port $port. Stop it, then: sudo systemctl start $service"
+  fi
+  say "Starting"; systemctl start "$service"
+  for i in $(seq 1 60); do
+    if curl -fsS -o /dev/null --max-time 5 "http://127.0.0.1:$port/web/login" 2>/dev/null; then
+      echo "HCPI runs as the service '$service' on port $port. Now: sudo bash $0 update"; return 0; fi
+    sleep 2; done
+  die "the service started, but the login page does not answer on port $port. See: sudo journalctl -u $service -n 50"
+}
 
 # The whole script is in main() so bash has read it before git replaces this file.
 main(){
-  declare -g check= yes= modules= pull=1 backup=1 filestore=1 force= service=hcpi remote= conf=
+  declare -g cmd=update check= yes= modules= pull=1 backup=1 filestore=1 force= service=hcpi remote= conf= user=
   case "${1:-}" in
-    update) shift;; check) check=1; shift;;
+    update) shift;; check) check=1; shift;; service) cmd=service; shift;;
     install) [[ $EUID -eq 0 ]] || die "use: sudo bash $0 install"
       # A copy owned by root, not a link: root must not run a file that Odoo's user can change.
       install -o root -g root -m 755 "$(readlink -f "$0")" /usr/local/bin/hcpi.new && mv /usr/local/bin/hcpi.new /usr/local/bin/hcpi
@@ -45,9 +157,10 @@ main(){
     -h|--help|help|'') usage; return 0;; *) usage; die "unknown command $1";; esac
   while [[ $# -gt 0 ]]; do case "$1" in
     -y|--yes) yes=1;; --no-pull) pull=;; --no-backup) backup=;; --no-filestore) filestore=;;
-    --force) force=1;; --modules|--service|--remote|--conf) [[ $# -gt 1 ]] || die "$1 needs a value"
+    --force) force=1;; --modules|--service|--remote|--conf|--user) [[ $# -gt 1 ]] || die "$1 needs a value"
       printf -v "${1#--}" %s "$2"; shift;;
     -h|--help) usage; exit 0;; *) usage; die "unknown option $1";; esac; shift; done
+  [[ "$cmd" != service ]] || { make_service; return 0; }
 
   declare -g root run_user python odoo repo= p
   if [[ -n "$conf" ]]; then
@@ -55,7 +168,8 @@ main(){
     root=$(dirname "$(dirname "$conf")"); python="$root/venv/bin/python3"; odoo="$root/odoo/odoo-bin"
     [[ -n "${HCPI_STOP:-}" && -n "${HCPI_START:-}" ]] || [[ -n "$check" ]] || die "--conf needs HCPI_STOP and HCPI_START"
   else
-    systemctl cat "$service.service" >/dev/null 2>&1 || die "no systemd service '$service'. Use --service NAME, or --conf FILE"
+    systemctl cat "$service.service" >/dev/null 2>&1 || die "no systemd service '$service'. Create it once with: sudo bash $0 service
+If it has another name, use --service NAME"
     run_user=$(systemctl show -p User --value "$service"); run_user=${run_user:-root}
     declare -g exec_line; exec_line=$(systemctl cat "$service.service" | sed -n 's/^ExecStart=//p' | tail -1)
     read -r python odoo _ <<<"$exec_line"

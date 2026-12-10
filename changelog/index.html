@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
     
     
       
@@ -33,7 +33,7 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
       
         
         <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
@@ -1482,6 +1482,28 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#servers-without-an-hcpi-service-10-december" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Servers without an HCPI service (10 December)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#safer-validation-and-promotion-10-december" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Safer validation and promotion (10 December)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#sending-prices-to-validation-8-december" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2770,6 +2792,28 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#servers-without-an-hcpi-service-10-december" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Servers without an HCPI service (10 December)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#safer-validation-and-promotion-10-december" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Safer validation and promotion (10 December)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#sending-prices-to-validation-8-december" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2988,6 +3032,32 @@ were replaced, and the July 2026 figures are <strong>made up</strong> to show a 
 </div>
 <hr />
 <h2 id="december-2026">December 2026</h2>
+<h3 id="servers-without-an-hcpi-service-10-december">Servers without an HCPI service (10 December)</h3>
+<ul>
+<li><strong><code>sudo hcpi service</code> makes HCPI a systemd service</strong>, for servers where it was started
+  by hand. The update command needs one. It stops the HCPI that runs by hand (after asking),
+  starts the service and checks that the login page answers.
+  <a href="../next-steps/updating-deployments/#the-first-update-on-a-server">How</a></li>
+</ul>
+<h3 id="safer-validation-and-promotion-10-december">Safer validation and promotion (10 December)</h3>
+<ul>
+<li><strong>Published months keep their prices.</strong> When a validation is promoted for a month whose
+  index is already computed, prices already in the index are kept by default. Choose
+  <em>Use Validated</em> on a row only to correct that price on purpose.
+  <em>Data Collection → Data Validation → Promote to Observations</em></li>
+<li><strong>Late questionnaires are checked too.</strong> A questionnaire sent after a validation's checks ran
+  is marked: click <strong>Re-check flags</strong> (and <strong>Re-impute</strong> if prices are missing) before
+  <strong>Finalize</strong>. A finalized validation refuses new questionnaires: a statistician uses
+  <strong>Reset to Draft</strong> first.</li>
+<li><strong>Finalized prices are locked.</strong> Prices of a Done validation can no longer be changed, and
+  only statisticians type prices in a validation.</li>
+<li><strong>Collectors change only their own prices,</strong> and only while the questionnaire is in Price
+  Survey or Standardization.</li>
+<li><strong>Archived prices leave the index.</strong> An archived price no longer counts in the
+  elementary aggregate index, and correcting or archiving a price updates the next month's
+  short-term relative.</li>
+<li><strong>A price rejected after promotion is taken out</strong> when the validation is promoted again.</li>
+</ul>
 <h3 id="sending-prices-to-validation-8-december">Sending prices to validation (8 December)</h3>
 <ul>
 <li><strong>Only supervisors send prices to validation.</strong> The <em>Send to validation</em> button is gone from
@@ -3346,7 +3416,7 @@ stops with a message about the sender's email.</p>
       <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "navigation.expand", "navigation.footer", "search.highlight", "content.code.copy", "content.code.annotate"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
       
