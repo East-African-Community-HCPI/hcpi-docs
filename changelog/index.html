@@ -1482,10 +1482,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#servers-without-an-hcpi-service-10-december" class="md-nav__link">
+  <a href="#server-command-service-status-start-stop-10-december" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Servers without an HCPI service (10 December)
+        Server command: service, status, start, stop (10 December)
       
     </span>
   </a>
@@ -2792,10 +2792,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#servers-without-an-hcpi-service-10-december" class="md-nav__link">
+  <a href="#server-command-service-status-start-stop-10-december" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Servers without an HCPI service (10 December)
+        Server command: service, status, start, stop (10 December)
       
     </span>
   </a>
@@ -3032,12 +3032,15 @@ were replaced, and the July 2026 figures are <strong>made up</strong> to show a 
 </div>
 <hr />
 <h2 id="december-2026">December 2026</h2>
-<h3 id="servers-without-an-hcpi-service-10-december">Servers without an HCPI service (10 December)</h3>
+<h3 id="server-command-service-status-start-stop-10-december">Server command: service, status, start, stop (10 December)</h3>
 <ul>
 <li><strong><code>sudo hcpi service</code> makes HCPI a systemd service</strong>, for servers where it was started
   by hand. The update command needs one. It stops the HCPI that runs by hand (after asking),
   starts the service and checks that the login page answers.
   <a href="../next-steps/updating-deployments/#the-first-update-on-a-server">How</a></li>
+<li><strong><code>sudo hcpi status</code>, <code>start</code>, <code>stop</code>, <code>restart</code> and <code>logs</code>.</strong> <code>status</code> shows whether HCPI
+  runs and answers, its version, and whether the database was updated to the code on the
+  server. <a href="../next-steps/updating-deployments/#starting-stopping-and-checking-hcpi">Commands</a></li>
 </ul>
 <h3 id="safer-validation-and-promotion-10-december">Safer validation and promotion (10 December)</h3>
 <ul>

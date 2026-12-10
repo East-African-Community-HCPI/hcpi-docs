@@ -1847,6 +1847,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#starting-stopping-and-checking-hcpi" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Starting, stopping and checking HCPI
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#the-first-update-on-a-server" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2776,6 +2787,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#starting-stopping-and-checking-hcpi" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Starting, stopping and checking HCPI
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#the-first-update-on-a-server" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3006,6 +3028,44 @@
 <p>It ends with the version, the modules updated, the time offline and the backup file. Run it when nobody is entering data.</p>
 <p><strong>If the module update fails, it puts the old code and the database back by itself</strong> and starts HCPI again. If it cannot, it prints the commands to do it by hand. If the update worked but the login page does not answer, it does not go back: it tells you which log to read.</p>
 <p>It refuses to start while indices or background jobs are running, or if somebody changed code files on the server.</p>
+<h3 id="starting-stopping-and-checking-hcpi">Starting, stopping and checking HCPI</h3>
+<p>The same command looks after HCPI between updates:</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sudo hcpi status</code></td>
+<td>Whether the service runs and the login page answers, the branch and version, whether the database was updated to this code, where the log is, free disk</td>
+</tr>
+<tr>
+<td><code>sudo hcpi start</code></td>
+<td>Starts HCPI and waits until the login page answers</td>
+</tr>
+<tr>
+<td><code>sudo hcpi stop</code></td>
+<td>Stops HCPI. Nobody can log in until it is started again</td>
+</tr>
+<tr>
+<td><code>sudo hcpi restart</code></td>
+<td>Stops and starts, for example after a change to the configuration file</td>
+</tr>
+<tr>
+<td><code>sudo hcpi logs</code></td>
+<td>Shows the Odoo log as it is written. Ctrl+C to leave</td>
+</tr>
+<tr>
+<td><code>sudo hcpi service</code></td>
+<td>Makes HCPI a systemd service, once, on a server where it was started by hand (<a href="#the-first-update-on-a-server">below</a>)</td>
+</tr>
+</tbody>
+</table>
+<p>Without the <a href="#the-first-update-on-a-server">shorter name</a>, type the full path: <code>sudo /opt/hcpi/custom/HCPI/scripts/hcpi status</code>. They all take <code>--service NAME</code> when the service is not called <code>hcpi</code>.</p>
+<p>If <code>status</code> says <strong>"the code is now … Run: sudo hcpi update"</strong>, somebody pulled code without updating the modules. Run <code>update</code> before users notice missing fields or screens.</p>
 <h3 id="the-first-update-on-a-server">The first update on a server</h3>
 <p>A server whose code is older than 8 December 2026 does not have the file yet. Take it from GitHub and run it once. This first update also brings the file into the code folder.</p>
 <p>The server must be able to read the EAC repo on GitHub (<a href="#step-1-ssh-access-to-github-from-wsl-first-time-only">Step 1</a> and <a href="#step-2-add-the-eac-remote-first-time-only">Step 2</a>, set up for the Linux user that runs HCPI). Replace <code>BRANCH</code> with <code>ug_18</code>, <code>ke_18</code>, <code>tz_18</code> or <code>zar_18</code>, and change the folder and the user <code>hcpi</code> if yours are different:</p>
@@ -3488,7 +3548,7 @@ git stash pop        # bring them back, then resolve any conflicts</code></p>
 </ul>
 </details>
 <h2 id="step-8-restart">Step 8: Restart</h2>
-<p>Restart so the running process picks up the new code. If you used Option A on a server, the service is already started with the new code: just check its status and the log. If you used Option B, you restarted before updating, so there is nothing more to do here.</p>
+<p>Restart so the running process picks up the new code. On a server with the update command, <code>sudo hcpi restart</code> does it and waits until the login page answers; <code>sudo hcpi status</code> shows the result. If you used Option A on a server, the service is already started with the new code: just check its status and the log. If you used Option B, you restarted before updating, so there is nothing more to do here.</p>
 <p><strong>Local development</strong> is the default below; production servers running under systemd are in the collapsed section.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-38-1" name="__codelineno-38-1" href="#__codelineno-38-1"></a><span class="nb">source</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$INSTALL</span><span class="s2">/venv/bin/activate&quot;</span>
 <a id="__codelineno-38-2" name="__codelineno-38-2" href="#__codelineno-38-2"></a>python<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$INSTALL</span><span class="s2">/odoo/odoo-bin&quot;</span><span class="w"> </span>-c<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$CONF</span><span class="s2">&quot;</span>
