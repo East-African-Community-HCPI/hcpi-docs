@@ -3,6 +3,9 @@
 #
 #   sudo hcpi update     get the new version, update the system, restart it
 #   sudo hcpi check      show what an update would bring, change nothing
+#   sudo hcpi status     is it running, which version, when the database was last updated
+#   sudo hcpi start      start HCPI and check that the login page answers (also: stop, restart)
+#   sudo hcpi logs       follow the Odoo log (Ctrl+C to leave)
 #   sudo hcpi service    make HCPI a systemd service (once per server, if it has none yet)
 #   sudo hcpi install    put this command in /usr/local/bin (once per server)
 #
@@ -16,7 +19,7 @@
 # after somebody pulled the code without updating.
 set -euo pipefail
 
-usage(){ sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'; cat <<'U'
+usage(){ sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'; cat <<'U'
 
 Options
   -y, --yes            do not ask
@@ -149,7 +152,7 @@ UNIT
 main(){
   declare -g cmd=update check= yes= modules= pull=1 backup=1 filestore=1 force= service=hcpi remote= conf= user=
   case "${1:-}" in
-    update) shift;; check) check=1; shift;; service) cmd=service; shift;;
+    update) shift;; check) check=1; shift;; service|start|stop|restart|status|logs) cmd=$1; shift;;
     install) [[ $EUID -eq 0 ]] || die "use: sudo bash $0 install"
       # A copy owned by root, not a link: root must not run a file that Odoo's user can change.
       install -o root -g root -m 755 "$(readlink -f "$0")" /usr/local/bin/hcpi.new && mv /usr/local/bin/hcpi.new /usr/local/bin/hcpi
@@ -166,7 +169,8 @@ main(){
   if [[ -n "$conf" ]]; then
     run_user=$(id -un); service=; conf=$(readlink -f "$conf")
     root=$(dirname "$(dirname "$conf")"); python="$root/venv/bin/python3"; odoo="$root/odoo/odoo-bin"
-    [[ -n "${HCPI_STOP:-}" && -n "${HCPI_START:-}" ]] || [[ -n "$check" ]] || die "--conf needs HCPI_STOP and HCPI_START"
+    [[ -n "${HCPI_STOP:-}" && -n "${HCPI_START:-}" ]] || [[ -n "$check" || "$cmd" == status || "$cmd" == logs ]] \
+      || die "--conf needs HCPI_STOP and HCPI_START"
   else
     systemctl cat "$service.service" >/dev/null 2>&1 || die "no systemd service '$service'. Create it once with: sudo bash $0 service
 If it has another name, use --service NAME"
@@ -193,6 +197,54 @@ If it has another name, use --service NAME"
   # From / so that the other user can always start there.
   sql(){ (cd / && "${me[@]}" psql "${pg[@]}" -d "$db" -v ON_ERROR_STOP=1 -XAtqc "$1"); }
   g(){ (cd / && "${me[@]}" git -C "$repo" "$@"); }
+  stop(){ if [[ -n "$service" ]]; then "${adm[@]}" systemctl stop "$service"; else bash -c "$HCPI_STOP"; fi; }
+  start(){ if [[ -n "$service" ]]; then "${adm[@]}" systemctl start "$service"; else bash -c "$HCPI_START"; fi; }
+  answers(){ for n in $(seq 1 60); do
+      curl -fsS -o /dev/null --max-time 5 "http://127.0.0.1:$port/web/login" 2>/dev/null && return 0; sleep 2; done; return 1; }
+  logs_at(){ local f; f=$(opt logfile)
+    if [[ -n "$f" ]]; then echo "$f"; elif [[ -n "$service" ]]; then echo "sudo journalctl -u $service"; else echo "the screen Odoo runs in"; fi; }
+
+  # ---- start, stop, restart, status, logs
+  case "$cmd" in
+    start|restart)
+      if [[ "$cmd" == restart ]]; then say "Restarting"; stop; else say "Starting"; fi
+      start
+      answers || die "HCPI does not answer on port $port. Look at $(logs_at)"
+      echo "HCPI is running on port $port."; return 0;;
+    stop)
+      say "Stopping"; stop
+      local again="sudo hcpi start"; [[ -z "$service" || "$service" == hcpi ]] || again+=" --service $service"
+      echo "HCPI is stopped. Users cannot log in until: $again"; return 0;;
+    logs)
+      local f; f=$(opt logfile)
+      if [[ -n "$f" ]]; then exec "${me[@]}" tail -n 100 -F "$f"
+      elif [[ -n "$service" ]]; then exec "${adm[@]}" journalctl -u "$service" -n 100 -f
+      else die "the configuration has no logfile, and there is no service"; fi;;
+    status)
+      local web=no updated head
+      curl -fsS -o /dev/null --max-time 5 "http://127.0.0.1:$port/web/login" 2>/dev/null && web=yes
+      say "HCPI on this server"
+      if [[ -n "$service" ]]; then
+        echo "Service:   $service, $(systemctl is-active "$service" 2>/dev/null || true), $(systemctl is-enabled "$service" 2>/dev/null || true) at start-up"
+        [[ "$(systemctl is-active "$service" 2>/dev/null || true)" != active ]] \
+          || echo "Since:     $(systemctl show -p ActiveEnterTimestamp --value "$service")"
+      fi
+      if [[ $web == yes ]]; then echo "Web:       answers on port $port"; else echo "Web:       does NOT answer on port $port"; fi
+      head=$(g rev-parse HEAD)
+      echo "Code:      $repo, branch $(g rev-parse --abbrev-ref HEAD)"
+      echo "Version:   $(g log -1 --format='%h of %cd' --date=format:'%d %b %Y' HEAD)"
+      if sql 'SELECT 1' >/dev/null 2>&1; then
+        updated=$(sql "SELECT value FROM ir_config_parameter WHERE key = 'hcpi.updated_commit'")
+        echo "Database:  $db"
+        if [[ -z "$updated" ]]; then echo "Updated:   never with this command"
+        elif [[ "$updated" == "$head" ]]; then echo "Updated:   matches the code"
+        else echo "Updated:   at ${updated:0:7}, but the code is now ${head:0:7}. Run: sudo hcpi update"; fi
+      else echo "Database:  $db, cannot be reached"; fi
+      echo "Log:       $(logs_at)"
+      echo "Disk:      $(df -h --output=avail "$root" | tail -1 | tr -d ' ') free for $root"
+      [[ -z "$(g status --porcelain --untracked-files=no)" ]] || echo "Note:      files were changed on this server (git -C $repo status)"
+      [[ $web == yes ]] || return 1; return 0;;
+  esac
   sql 'SELECT 1' >/dev/null || die "cannot reach the database $db"
 
   # ---- what is new
@@ -246,11 +298,6 @@ If it has another name, use --service NAME"
   declare -g stamp dir dump log; stamp=$(date +%Y%m%d-%H%M%S); dir="$root/backups"; dump="$dir/$db-$stamp.dump"; log="$dir/update-$db-$stamp.log"
   "${me[@]}" mkdir -p "$dir"; "${me[@]}" test -w "$dir" || die "$run_user cannot write in $dir"
 
-  stop(){ if [[ -n "$service" ]]; then "${adm[@]}" systemctl stop "$service"; else bash -c "$HCPI_STOP"; fi; }
-  start(){ if [[ -n "$service" ]]; then "${adm[@]}" systemctl start "$service"; else bash -c "$HCPI_START"; fi; }
-
-  answers(){ for n in $(seq 1 60); do
-      curl -fsS -o /dev/null --max-time 5 "http://127.0.0.1:$port/web/login" 2>/dev/null && return 0; sleep 2; done; return 1; }
   # From here on, any failure before the database is touched puts the old code back and restarts.
   declare -g touched=
   # An EXIT trap: it also sees failures inside functions, which an ERR trap does not.

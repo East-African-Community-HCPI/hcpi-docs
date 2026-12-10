@@ -420,6 +420,8 @@ Check service status:
 sudo systemctl status hcpi
 ```
 
+Once the code has `scripts/hcpi`, `sudo bash scripts/hcpi status` (and `start`, `stop`, `restart`, `logs`) does the same with a plainer report. See [Starting, stopping and checking HCPI](../next-steps/updating-deployments.md#starting-stopping-and-checking-hcpi).
+
 ## Troubleshooting
 
 ### Check Logs

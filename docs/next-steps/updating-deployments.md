@@ -31,6 +31,23 @@ It ends with the version, the modules updated, the time offline and the backup f
 
 It refuses to start while indices or background jobs are running, or if somebody changed code files on the server.
 
+### Starting, stopping and checking HCPI
+
+The same command looks after HCPI between updates:
+
+| Command | What it does |
+|---|---|
+| `sudo hcpi status` | Whether the service runs and the login page answers, the branch and version, whether the database was updated to this code, where the log is, free disk |
+| `sudo hcpi start` | Starts HCPI and waits until the login page answers |
+| `sudo hcpi stop` | Stops HCPI. Nobody can log in until it is started again |
+| `sudo hcpi restart` | Stops and starts, for example after a change to the configuration file |
+| `sudo hcpi logs` | Shows the Odoo log as it is written. Ctrl+C to leave |
+| `sudo hcpi service` | Makes HCPI a systemd service, once, on a server where it was started by hand ([below](#the-first-update-on-a-server)) |
+
+Without the [shorter name](#the-first-update-on-a-server), type the full path: `sudo /opt/hcpi/custom/HCPI/scripts/hcpi status`. They all take `--service NAME` when the service is not called `hcpi`.
+
+If `status` says **"the code is now … Run: sudo hcpi update"**, somebody pulled code without updating the modules. Run `update` before users notice missing fields or screens.
+
 ### The first update on a server
 
 A server whose code is older than 8 December 2026 does not have the file yet. Take it from GitHub and run it once. This first update also brings the file into the code folder.
@@ -563,7 +580,7 @@ This does the same update from the browser. You need an administrator account (*
 
 ## Step 8: Restart
 
-Restart so the running process picks up the new code. If you used Option A on a server, the service is already started with the new code: just check its status and the log. If you used Option B, you restarted before updating, so there is nothing more to do here.
+Restart so the running process picks up the new code. On a server with the update command, `sudo hcpi restart` does it and waits until the login page answers; `sudo hcpi status` shows the result. If you used Option A on a server, the service is already started with the new code: just check its status and the log. If you used Option B, you restarted before updating, so there is nothing more to do here.
 
 **Local development** is the default below; production servers running under systemd are in the collapsed section.
 
