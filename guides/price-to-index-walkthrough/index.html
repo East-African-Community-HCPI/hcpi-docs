@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
     
     
       
@@ -33,7 +33,7 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
       
         
         <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
@@ -1633,10 +1633,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#step-14-run-the-four-updates" class="md-nav__link">
+  <a href="#step-14-run-the-updates" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 14 · Run the four updates
+        Step 14 · Run the updates
       
     </span>
   </a>
@@ -3064,10 +3064,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#step-14-run-the-four-updates" class="md-nav__link">
+  <a href="#step-14-run-the-updates" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 14 · Run the four updates
+        Step 14 · Run the updates
       
     </span>
   </a>
@@ -3184,7 +3184,7 @@
 says who does it, where to click, and what to do when something is wrong.</p>
 <pre class="mermaid"><code>flowchart LR
     A["&lt;b&gt;1. Collect&lt;/b&gt;&lt;br/&gt;create, assign,&lt;br/&gt;price, check"] --&gt; B["&lt;b&gt;2. Validate&lt;/b&gt;&lt;br/&gt;outliers, inliers,&lt;br/&gt;missing prices"]
-    B --&gt; C["&lt;b&gt;3. Compute&lt;/b&gt;&lt;br/&gt;missing prices,&lt;br/&gt;four updates"]
+    B --&gt; C["&lt;b&gt;3. Compute&lt;/b&gt;&lt;br/&gt;missing prices,&lt;br/&gt;run all updates"]
     C --&gt; D["&lt;b&gt;4. See the CPI&lt;/b&gt;&lt;br/&gt;dashboard,&lt;br/&gt;reports"]</code></pre>
 <table>
 <thead>
@@ -3296,14 +3296,16 @@ centre and month.</p>
 <td>In range, Above range or Below range</td>
 </tr>
 <tr>
-<td><strong>Unusual vs history</strong></td>
-<td>The lowest and highest price of the past 24 months, with 10% to spare</td>
-<td>A tick, and the reason under <em>Why unusual</em></td>
+<td><strong>Change vs history</strong></td>
+<td>This month's change against the smallest and largest monthly change of the item over the past 24 months (extreme), 12 months (outlier) and 6 months (mild)</td>
+<td><em>Extreme</em>, <em>Outlier</em> or <em>Mild</em>, a tick under <em>Unusual vs history</em> for the first two, and the reason under <em>Why unusual</em></td>
 </tr>
 </tbody>
 </table>
 <p><img alt="The checks on a questionnaire" src="../img/price-to-cpi/entry-checks.png" /></p>
 <p>If a flagged price is wrong, correct it. If it is right, keep it and add a code or a remark.
+Click a line to see both checks with their reasons, and its <strong>History</strong> tab: the lowest and
+highest price and monthly change over 6, 12 and 24 months, month by month.
 When everything is entered, click <strong>Submit for checking</strong>.</p>
 <h3 id="step-5-check-the-prices">Step 5 · Check the prices</h3>
 <p><strong>Supervisor</strong> · <em>Data Collection → Data Collection → filter</em> <strong>Waiting to be checked</strong></p>
@@ -3348,7 +3350,8 @@ range, and items with neither a price nor a code, are already ticked to be sent 
 </tbody>
 </table>
 <p><strong>If some prices are wrong:</strong> choose the reason, add a message if useful, and click
-<strong>Send ticked prices back</strong>. The collector sees what to check again, corrects it, and submits
+<strong>Send ticked prices back</strong>. For a single price, you can also open its line and click
+<strong>Send this price back</strong>. The collector sees what to check again, corrects it, and submits
 again.</p>
 <p><img alt="What the collector sees" src="../img/price-to-cpi/sent-back.png" /></p>
 <p><strong>If everything is right:</strong> untick what is still ticked, and click
@@ -3367,9 +3370,12 @@ validation starts (step 7).</p>
 <hr />
 <h2 id="part-2-validate-the-prices">Part 2 · Validate the prices</h2>
 <p>All the questionnaires of a centre and month arrive in <strong>one validation</strong>, for example
-<em>Fortportal/July/2026</em>. Open it from <em>Data Collection → Data Validations</em>. The blue box always
+<em>Fortportal/July/2026</em>. Open it from <em>Data Collection → Data Validations</em>, which opens on last
+month (choose another month in the panel on the left). The blue box always
 says what to do next.</p>
-<p>Wait until all the centre's questionnaires have arrived before you start.</p>
+<p>Wait until all the centre's questionnaires have arrived before you start. If one arrives after
+the checks have run, the validation says so: click <strong>Re-check flags</strong> (and <strong>Re-impute</strong> if
+prices are missing) before you finalize.</p>
 <h3 id="step-7-run-the-checks">Step 7 · Run the checks</h3>
 <p><strong>Senior statistician</strong> · open the validation and click <strong>Run checks</strong></p>
 <p><img alt="A new validation" src="../img/price-to-cpi/validation-draft.png" /></p>
@@ -3389,11 +3395,11 @@ reason.</p>
 </tr>
 <tr>
 <td><strong>Outlier</strong></td>
-<td>The change is outside this month's limits for the centre</td>
+<td>The change is outside this month's limits for the centre, or is 20% or more</td>
 </tr>
 <tr>
 <td><strong>Extreme change</strong></td>
-<td>One of the largest rises or falls of the month, or more than 5 times higher or lower than last month</td>
+<td>One of the largest rises or falls of the month, or more than 5 times higher or lower than last month or than the item's usual price</td>
 </tr>
 <tr>
 <td><strong>Inlier</strong></td>
@@ -3409,6 +3415,8 @@ reason.</p>
 </tr>
 </tbody>
 </table>
+<p>The column <strong>Change vs history</strong> shows the same check as when the price was entered (step 4).
+It is for information: the decisions follow the <strong>Flag</strong> column.</p>
 <h3 id="step-8-review-the-outliers">Step 8 · Review the outliers</h3>
 <p><strong>Senior statistician</strong> · click <strong>Review flagged prices</strong></p>
 <p><img alt="Prices to review" src="../img/price-to-cpi/review.png" /></p>
@@ -3494,13 +3502,17 @@ computed</strong>, for any centre.</p>
 <h3 id="step-12-finalize-and-promote">Step 12 · Finalize and promote</h3>
 <p><strong>Senior statistician</strong></p>
 <ol>
-<li>Click <strong>Finalize</strong>. The validation is closed.</li>
+<li>Click <strong>Finalize</strong>. The validation is closed. It refuses to close while an <strong>Extreme
+   change</strong> has not been accepted or rejected (step 8), or while questionnaires that arrived
+   late have not been re-checked.</li>
 <li>Click <strong>Promote to Observations</strong>, then <strong>Promote</strong>.</li>
 </ol>
 <p><img alt="Promote" src="../img/price-to-cpi/promote.png" /></p>
 <p>Promoting copies the prices into the price history that the index uses. Until you do this, the
 index does not see them. If the month already has prices, they are listed as <strong>Conflicts</strong>:
-choose <strong>Use Validated</strong> (the default) or <strong>Keep Existing</strong>.</p>
+<strong>Use Validated</strong> replaces the price, <strong>Keep Existing</strong> leaves it. The default is
+<strong>Use Validated</strong>, except when the month's index is already computed: then it is
+<strong>Keep Existing</strong>, so published figures do not change by accident.</p>
 <p><strong>Repeat steps 7 to 12 for every centre.</strong></p>
 <hr />
 <h2 id="part-3-compute-the-index">Part 3 · Compute the index</h2>
@@ -3514,11 +3526,16 @@ is missing.</p>
 <li>Open the centre's validation. If it is already <strong>Done</strong>, click <strong>Reset to Draft</strong>. Your
    decisions are kept.</li>
 <li>Click <strong>Run checks</strong>, then <strong>No price</strong>, and type the missing prices.</li>
-<li>Go through the steps again to <strong>Promote</strong>, and keep <strong>Use Validated</strong>.</li>
+<li>Go through the steps again to <strong>Promote</strong>, and choose <strong>Use Validated</strong> for the prices you
+   typed.</li>
 </ol>
-<h3 id="step-14-run-the-four-updates">Step 14 · Run the four updates</h3>
-<p><strong>Senior statistician</strong> · <em>Indices → Computations</em></p>
-<p>Open each one <strong>in this order</strong> and click <strong>Start Update</strong>:</p>
+<h3 id="step-14-run-the-updates">Step 14 · Run the updates</h3>
+<p><strong>Senior statistician</strong> · <em>Indices → Computations → ▶️ Run all updates (in order)</em></p>
+<p>Click <strong>Start all updates</strong>. One background job runs the four updates below in order, then the
+domestic indices where your country has them. You can close the browser: it keeps going, and
+you get a message when it ends. If a step fails, it stops and says why; fix the cause and click
+<strong>Resume from the failed step</strong>.</p>
+<p>You can also run them one by one: open each <strong>in this order</strong> and click <strong>Start Update</strong>.</p>
 <table>
 <thead>
 <tr>
@@ -3551,12 +3568,14 @@ is missing.</p>
 </tbody>
 </table>
 <p><img alt="The Computations menu" src="../img/price-to-cpi/computations.png" /></p>
-<p>Wait for <strong>Completed</strong> before you start the next one. The first two take the longest: several
-minutes each.</p>
+<p>One by one, wait for <strong>Completed</strong> before you start the next one. The first two take the
+longest: several minutes each. Every run, of any kind, is listed in
+<em>Indices → Computations → Computation History</em>.</p>
 <p><img alt="An update running" src="../img/price-to-cpi/running.png" /></p>
 <p>The national update also refreshes the special indices (such as core, food and energy) and the
 classification indices, which can take a few more minutes. You do not need to run those
-separately. If your country uses domestic indices, also run <strong>Update Domestic Indices</strong>.</p>
+separately. If your country uses domestic indices and you run the updates one by one, also run
+<strong>Update Domestic Indices</strong>.</p>
 <hr />
 <h2 id="part-4-see-the-cpi">Part 4 · See the CPI</h2>
 <h3 id="step-15-open-the-dashboard">Step 15 · Open the dashboard</h3>
@@ -3702,7 +3721,7 @@ weighted average, so one price counts for less and less.</p>
 </tr>
 <tr>
 <td>All centres promoted</td>
-<td>Missing Prices, then the four updates</td>
+<td>Missing Prices, then Run all updates</td>
 <td>Senior statistician</td>
 </tr>
 </tbody>
@@ -3726,7 +3745,7 @@ weighted average, so one price counts for less and less.</p>
 </tr>
 <tr>
 <td>The prices are already promoted</td>
-<td>Click <strong>Reset to Draft</strong> on the validation, correct the price, go through the steps again and <strong>Promote</strong>. Then run the four updates again</td>
+<td>Click <strong>Reset to Draft</strong> on the validation, correct the price, go through the steps again and <strong>Promote</strong>, choosing <strong>Use Validated</strong> on that price. Then run the updates again</td>
 </tr>
 </tbody>
 </table>
@@ -3841,7 +3860,7 @@ weighted average, so one price counts for less and less.</p>
       <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.top", "navigation.expand", "navigation.footer", "search.highlight", "content.code.copy", "content.code.annotate"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
       

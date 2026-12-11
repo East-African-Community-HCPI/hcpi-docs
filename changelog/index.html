@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
     
     
       
@@ -33,7 +33,7 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/main.484c7ddc.min.css">
       
         
         <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
@@ -1510,6 +1510,28 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#run-all-updates-and-a-page-for-each-price-10-december" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Run all updates, and a page for each price (10 December)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#choosing-the-month-on-questionnaires-and-data-validations-10-december" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Choosing the month on Questionnaires and Data Validations (10 December)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#server-command-service-status-start-stop-10-december" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2820,6 +2842,28 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#run-all-updates-and-a-page-for-each-price-10-december" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Run all updates, and a page for each price (10 December)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#choosing-the-month-on-questionnaires-and-data-validations-10-december" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Choosing the month on Questionnaires and Data Validations (10 December)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#server-command-service-status-start-stop-10-december" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3060,6 +3104,39 @@ were replaced, and the July 2026 figures are <strong>made up</strong> to show a 
 </div>
 <hr />
 <h2 id="december-2026">December 2026</h2>
+<h3 id="run-all-updates-and-a-page-for-each-price-10-december">Run all updates, and a page for each price (10 December)</h3>
+<ul>
+<li><strong>Run all updates.</strong> One click runs the month's index updates in order, as one background
+  job: EA, basket COICOP, basket, national (with the special and classification indices), then
+  domestic where a country has them. It waits while another computation runs, stops at the
+  first step that fails and says why, and can resume from that step. You get a message when it
+  ends. <em>Indices → Computations → Run all updates (in order)</em></li>
+<li><strong>One Computation History</strong> lists every computation, of every kind.
+  <em>Indices → Computations → Computation History</em></li>
+<li><strong>A page for each price.</strong> Click a line of a questionnaire to see both entry checks with their
+  reasons, the last price, and a <strong>History</strong> tab: the lowest and highest price and monthly
+  change over 6, 12 and 24 months. <strong>Send this price back</strong> sends just that price to the
+  collector. <em>Data Collection → a questionnaire → a line</em></li>
+<li><strong>Fewer chat messages.</strong> OdooBot no longer sends its tutorial; it tells you when your job ends.</li>
+</ul>
+<h3 id="choosing-the-month-on-questionnaires-and-data-validations-10-december">Choosing the month on Questionnaires and Data Validations (10 December)</h3>
+<ul>
+<li><strong>A panel on the left picks the month, the centre and the status</strong>, with the number of
+  questionnaires or validations in each. Months sit under their year, so the list stays short.
+  <em>Data Collection → Data Collection</em> opens on <strong>this month</strong>; <em>Data Collection → Data
+  Validations</em> opens on <strong>last month</strong>, the one being validated. Click <strong>All</strong> to see every month.</li>
+<li><strong>Earlier months, still open.</strong> A filter for questionnaires of past months that never reached
+  validation. Tick the empty ones and click <strong>Cancel and archive empty</strong>; those with prices are
+  left as they are.</li>
+<li><strong>Data Validations list.</strong> One line per centre and month, with the number of prices, prices to
+  review, extreme changes, prices missing and imputed, and whether it is promoted.</li>
+<li><strong>Change vs history, as in the EAC template.</strong> This month's change is compared with the smallest
+  and largest monthly change of the item in the past 24 months (outside: <em>extreme</em>), 12 months
+  (<em>outlier</em>) and 6 months (<em>mild</em>). It replaces the check on the lowest and highest price, and its
+  10% margin. It shows on the questionnaire as the price is entered, and on each validation line
+  after <strong>Run checks</strong>, with filters. In validation it is information: the decisions still follow the
+  <em>Flag</em> column.</li>
+</ul>
 <h3 id="server-command-service-status-start-stop-10-december">Server command: service, status, start, stop (10 December)</h3>
 <ul>
 <li><strong><code>sudo hcpi service</code> makes HCPI a systemd service</strong>, for servers where it was started
@@ -3198,8 +3275,8 @@ were replaced, and the July 2026 figures are <strong>made up</strong> to show a 
   that is the same everywhere, such as a fee or tariff. It fills in that month's
   questionnaires for the linked outlet items and is locked for everyone else.
   <em>Data Collection → Cross-cutting Prices</em></li>
-<li><strong>Check against two years of history.</strong> Prices more than 10% outside the lowest and highest of
-  the past 24 months are flagged, with the reason.
+<li><strong>Check against two years of history.</strong> Prices below the lowest or above the highest price of
+  the past 24 months are flagged, with the reason. (Until 10 December there was a 10% margin.)
   <em>Questionnaire → Unusual vs history</em></li>
 </ul>
 <details class="example">
@@ -3447,7 +3524,7 @@ stops with a message about the sender's email.</p>
       <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "navigation.expand", "navigation.footer", "search.highlight", "content.code.copy", "content.code.annotate"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../assets/javascripts/bundle.79ae519e.min.js"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
       
