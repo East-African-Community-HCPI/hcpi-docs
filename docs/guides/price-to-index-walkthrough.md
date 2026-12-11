@@ -62,8 +62,10 @@ centre and month.
 
 **Supervisor** · *Data Collection → Data Collection*
 
-1. In the search box, choose the filter **To approve (draft)** and remove the grouping.
-2. Tick the questionnaires.
+1. In the panel on the left, open the year and click the month (here **July 2026**), then tick
+   **Draft** under *Status*.
+2. Tick the questionnaires. The box at the top ticks the whole page; click **Select all** to
+   take every page.
 3. Click **Approve selected**.
 
 ![Approving many questionnaires](img/price-to-cpi/approve.png)
@@ -101,6 +103,8 @@ Here, 2 kg of rice cost 11,600. The standard quantity is 1 kg, so the system wor
 If a flagged price is wrong, correct it. If it is right, keep it and add a code or a remark.
 Click a line to see both checks with their reasons, and its **History** tab: the lowest and
 highest price and monthly change over 6, 12 and 24 months, month by month.
+
+![The History tab of a price](img/price-to-cpi/line-history.png)
 When everything is entered, click **Submit for checking**.
 
 ### Step 5 · Check the prices
@@ -299,15 +303,35 @@ Go on when it says **No missing prices**. If some are missing:
 
 **Senior statistician** · *Indices → Computations → ▶️ Run all updates (in order)*
 
-Click **Start all updates**. One background job runs the four updates below in order, then the
-domestic indices where your country has them. You can close the browser: it keeps going, and
-you get a message when it ends. If a step fails, it stops and says why; fix the cause and click
-**Resume from the failed step**.
+![The Computations menu](img/price-to-cpi/computations.png)
 
-You can also run them one by one: open each **in this order** and click **Start Update**.
+Click **Start all updates**, then **Ok**. One background job runs the four updates below in
+order, then the domestic indices where your country has them. The page follows it by itself;
+you can also close the browser: it keeps going, and you get a message when it ends.
+
+![Run all updates, running](img/price-to-cpi/running.png)
+
+When it says **Completed**, the month is computed. The first two steps take the longest. If a
+step fails, the run stops and says why; fix the cause and click **Resume from the failed step**.
+
+![Run all updates, completed](img/price-to-cpi/run-all-done.png)
 
 | Order | Update | What it computes |
 |---|---|---|
+| 1 | **Update EA Indices** | Each elementary aggregate in each centre, from the prices |
+| 2 | **Update Basket COICOP Indices** | Micro class up to division, in each centre |
+| 3 | **Update Basket Indices** | The CPI of each centre |
+| 4 | **Update National Indices** | The national CPI |
+
+The national update also refreshes the special indices (such as core, food and energy) and the
+classification indices. You do not need to run those separately.
+
+You can also run the updates one by one from the same menu: open each **in this order**, click
+**Start Update**, and wait for **Completed** before you start the next one. If your country
+uses domestic indices, also run **Update Domestic Indices**. Every run, of any kind, is listed
+in *Indices → Computations → Computation History*.
+
+---|---|---|
 | 1 | **Update EA Indices** | Each elementary aggregate in each centre, from the prices |
 | 2 | **Update Basket COICOP Indices** | Micro class up to division, in each centre |
 | 3 | **Update Basket Indices** | The CPI of each centre |
