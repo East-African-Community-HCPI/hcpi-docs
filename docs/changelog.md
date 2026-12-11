@@ -17,6 +17,39 @@ see the rest.
 
 ## December 2026
 
+### Run all updates, and a page for each price (10 December)
+
+- **Run all updates.** One click runs the month's index updates in order, as one background
+  job: EA, basket COICOP, basket, national (with the special and classification indices), then
+  domestic where a country has them. It waits while another computation runs, stops at the
+  first step that fails and says why, and can resume from that step. You get a message when it
+  ends. *Indices → Computations → Run all updates (in order)*
+- **One Computation History** lists every computation, of every kind.
+  *Indices → Computations → Computation History*
+- **A page for each price.** Click a line of a questionnaire to see both entry checks with their
+  reasons, the last price, and a **History** tab: the lowest and highest price and monthly
+  change over 6, 12 and 24 months. **Send this price back** sends just that price to the
+  collector. *Data Collection → a questionnaire → a line*
+- **Fewer chat messages.** OdooBot no longer sends its tutorial; it tells you when your job ends.
+
+### Choosing the month on Questionnaires and Data Validations (10 December)
+
+- **A panel on the left picks the month, the centre and the status**, with the number of
+  questionnaires or validations in each. Months sit under their year, so the list stays short.
+  *Data Collection → Data Collection* opens on **this month**; *Data Collection → Data
+  Validations* opens on **last month**, the one being validated. Click **All** to see every month.
+- **Earlier months, still open.** A filter for questionnaires of past months that never reached
+  validation. Tick the empty ones and click **Cancel and archive empty**; those with prices are
+  left as they are.
+- **Data Validations list.** One line per centre and month, with the number of prices, prices to
+  review, extreme changes, prices missing and imputed, and whether it is promoted.
+- **Change vs history, as in the EAC template.** This month's change is compared with the smallest
+  and largest monthly change of the item in the past 24 months (outside: *extreme*), 12 months
+  (*outlier*) and 6 months (*mild*). It replaces the check on the lowest and highest price, and its
+  10% margin. It shows on the questionnaire as the price is entered, and on each validation line
+  after **Run checks**, with filters. In validation it is information: the decisions still follow the
+  *Flag* column.
+
 ### Server command: service, status, start, stop (10 December)
 
 - **`sudo hcpi service` makes HCPI a systemd service**, for servers where it was started
@@ -151,8 +184,8 @@ see the rest.
   that is the same everywhere, such as a fee or tariff. It fills in that month's
   questionnaires for the linked outlet items and is locked for everyone else.
   *Data Collection → Cross-cutting Prices*
-- **Check against two years of history.** Prices more than 10% outside the lowest and highest of
-  the past 24 months are flagged, with the reason.
+- **Check against two years of history.** Prices below the lowest or above the highest price of
+  the past 24 months are flagged, with the reason. (Until 10 December there was a 10% margin.)
   *Questionnaire → Unusual vs history*
 
 ??? example "Picture: an approved central price"

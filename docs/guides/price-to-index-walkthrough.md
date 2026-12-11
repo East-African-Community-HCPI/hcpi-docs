@@ -6,7 +6,7 @@ says who does it, where to click, and what to do when something is wrong.
 ```mermaid
 flowchart LR
     A["<b>1. Collect</b><br/>create, assign,<br/>price, check"] --> B["<b>2. Validate</b><br/>outliers, inliers,<br/>missing prices"]
-    B --> C["<b>3. Compute</b><br/>missing prices,<br/>four updates"]
+    B --> C["<b>3. Compute</b><br/>missing prices,<br/>run all updates"]
     C --> D["<b>4. See the CPI</b><br/>dashboard,<br/>reports"]
 ```
 
@@ -94,11 +94,13 @@ Here, 2 kg of rice cost 11,600. The standard quantity is 1 kg, so the system wor
 | Check | Compares the price with | Shows |
 |---|---|---|
 | **Range Check** | The last price, plus or minus 30% | In range, Above range or Below range |
-| **Unusual vs history** | The lowest and highest price of the past 24 months, with 10% to spare | A tick, and the reason under *Why unusual* |
+| **Change vs history** | This month's change against the smallest and largest monthly change of the item over the past 24 months (extreme), 12 months (outlier) and 6 months (mild) | *Extreme*, *Outlier* or *Mild*, a tick under *Unusual vs history* for the first two, and the reason under *Why unusual* |
 
 ![The checks on a questionnaire](img/price-to-cpi/entry-checks.png)
 
 If a flagged price is wrong, correct it. If it is right, keep it and add a code or a remark.
+Click a line to see both checks with their reasons, and its **History** tab: the lowest and
+highest price and monthly change over 6, 12 and 24 months, month by month.
 When everything is entered, click **Submit for checking**.
 
 ### Step 5 · Check the prices
@@ -121,7 +123,8 @@ In this example:
 | Millet flour | No price and no code | Not collected: **send back** |
 
 **If some prices are wrong:** choose the reason, add a message if useful, and click
-**Send ticked prices back**. The collector sees what to check again, corrects it, and submits
+**Send ticked prices back**. For a single price, you can also open its line and click
+**Send this price back**. The collector sees what to check again, corrects it, and submits
 again.
 
 ![What the collector sees](img/price-to-cpi/sent-back.png)
@@ -149,10 +152,13 @@ validation starts (step 7).
 ## Part 2 · Validate the prices
 
 All the questionnaires of a centre and month arrive in **one validation**, for example
-*Fortportal/July/2026*. Open it from *Data Collection → Data Validations*. The blue box always
+*Fortportal/July/2026*. Open it from *Data Collection → Data Validations*, which opens on last
+month (choose another month in the panel on the left). The blue box always
 says what to do next.
 
-Wait until all the centre's questionnaires have arrived before you start.
+Wait until all the centre's questionnaires have arrived before you start. If one arrives after
+the checks have run, the validation says so: click **Re-check flags** (and **Re-impute** if
+prices are missing) before you finalize.
 
 ### Step 7 · Run the checks
 
@@ -166,11 +172,14 @@ reason.
 | Flag | Meaning |
 |---|---|
 | **OK** | A normal change. Our rice went from 5,500 to 5,800 (+5.5%), so it is OK |
-| **Outlier** | The change is outside this month's limits for the centre |
-| **Extreme change** | One of the largest rises or falls of the month, or more than 5 times higher or lower than last month |
+| **Outlier** | The change is outside this month's limits for the centre, or is 20% or more |
+| **Extreme change** | One of the largest rises or falls of the month, or more than 5 times higher or lower than last month or than the item's usual price |
 | **Inlier** | Exactly the same price for 12 months in a row (found in step 9) |
 | **No price** | Missing or rejected. It is filled in step 10 |
 | **Imputed** | Filled in by the system (step 10) |
+
+The column **Change vs history** shows the same check as when the price was entered (step 4).
+It is for information: the decisions follow the **Flag** column.
 
 ### Step 8 · Review the outliers
 
@@ -250,14 +259,18 @@ repeated.
 
 **Senior statistician**
 
-1. Click **Finalize**. The validation is closed.
+1. Click **Finalize**. The validation is closed. It refuses to close while an **Extreme
+   change** has not been accepted or rejected (step 8), or while questionnaires that arrived
+   late have not been re-checked.
 2. Click **Promote to Observations**, then **Promote**.
 
 ![Promote](img/price-to-cpi/promote.png)
 
 Promoting copies the prices into the price history that the index uses. Until you do this, the
 index does not see them. If the month already has prices, they are listed as **Conflicts**:
-choose **Use Validated** (the default) or **Keep Existing**.
+**Use Validated** replaces the price, **Keep Existing** leaves it. The default is
+**Use Validated**, except when the month's index is already computed: then it is
+**Keep Existing**, so published figures do not change by accident.
 
 **Repeat steps 7 to 12 for every centre.**
 
@@ -279,13 +292,19 @@ Go on when it says **No missing prices**. If some are missing:
 1. Open the centre's validation. If it is already **Done**, click **Reset to Draft**. Your
    decisions are kept.
 2. Click **Run checks**, then **No price**, and type the missing prices.
-3. Go through the steps again to **Promote**, and keep **Use Validated**.
+3. Go through the steps again to **Promote**, and choose **Use Validated** for the prices you
+   typed.
 
-### Step 14 · Run the four updates
+### Step 14 · Run the updates
 
-**Senior statistician** · *Indices → Computations*
+**Senior statistician** · *Indices → Computations → ▶️ Run all updates (in order)*
 
-Open each one **in this order** and click **Start Update**:
+Click **Start all updates**. One background job runs the four updates below in order, then the
+domestic indices where your country has them. You can close the browser: it keeps going, and
+you get a message when it ends. If a step fails, it stops and says why; fix the cause and click
+**Resume from the failed step**.
+
+You can also run them one by one: open each **in this order** and click **Start Update**.
 
 | Order | Update | What it computes |
 |---|---|---|
@@ -296,14 +315,16 @@ Open each one **in this order** and click **Start Update**:
 
 ![The Computations menu](img/price-to-cpi/computations.png)
 
-Wait for **Completed** before you start the next one. The first two take the longest: several
-minutes each.
+One by one, wait for **Completed** before you start the next one. The first two take the
+longest: several minutes each. Every run, of any kind, is listed in
+*Indices → Computations → Computation History*.
 
 ![An update running](img/price-to-cpi/running.png)
 
 The national update also refreshes the special indices (such as core, food and energy) and the
 classification indices, which can take a few more minutes. You do not need to run those
-separately. If your country uses domestic indices, also run **Update Domestic Indices**.
+separately. If your country uses domestic indices and you run the updates one by one, also run
+**Update Domestic Indices**.
 
 ---
 
@@ -368,7 +389,7 @@ For the formulas, see [How the calculations work](../concepts/how-calculations-w
 | Validation in **Inlier Validation** | Review flagged prices, then *Impute missing prices* | Senior statistician |
 | Validation in **Imputation** | Check *Imputed* and *No price*, then *Finalize* | Senior statistician |
 | Validation in **Done** | Promote to Observations | Senior statistician |
-| All centres promoted | Missing Prices, then the four updates | Senior statistician |
+| All centres promoted | Missing Prices, then Run all updates | Senior statistician |
 
 ## A wrong price found later
 
@@ -376,7 +397,7 @@ For the formulas, see [How the calculations work](../concepts/how-calculations-w
 |---|---|
 | The questionnaire is in validation, and validation has not started | Open the questionnaire, click **Take back from validation**, then **Check prices** |
 | The validation is in progress | Correct or reject the price there (step 8) |
-| The prices are already promoted | Click **Reset to Draft** on the validation, correct the price, go through the steps again and **Promote**. Then run the four updates again |
+| The prices are already promoted | Click **Reset to Draft** on the validation, correct the price, go through the steps again and **Promote**, choosing **Use Validated** on that price. Then run the updates again |
 
 ## Differences between countries
 
