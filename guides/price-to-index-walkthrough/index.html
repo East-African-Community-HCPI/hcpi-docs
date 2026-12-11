@@ -3260,8 +3260,10 @@ centre and month.</p>
 <h3 id="step-3-approve-them">Step 3 · Approve them</h3>
 <p><strong>Supervisor</strong> · <em>Data Collection → Data Collection</em></p>
 <ol>
-<li>In the search box, choose the filter <strong>To approve (draft)</strong> and remove the grouping.</li>
-<li>Tick the questionnaires.</li>
+<li>In the panel on the left, open the year and click the month (here <strong>July 2026</strong>), then tick
+   <strong>Draft</strong> under <em>Status</em>.</li>
+<li>Tick the questionnaires. The box at the top ticks the whole page; click <strong>Select all</strong> to
+   take every page.</li>
 <li>Click <strong>Approve selected</strong>.</li>
 </ol>
 <p><img alt="Approving many questionnaires" src="../img/price-to-cpi/approve.png" /></p>
@@ -3305,7 +3307,8 @@ centre and month.</p>
 <p><img alt="The checks on a questionnaire" src="../img/price-to-cpi/entry-checks.png" /></p>
 <p>If a flagged price is wrong, correct it. If it is right, keep it and add a code or a remark.
 Click a line to see both checks with their reasons, and its <strong>History</strong> tab: the lowest and
-highest price and monthly change over 6, 12 and 24 months, month by month.
+highest price and monthly change over 6, 12 and 24 months, month by month.</p>
+<p><img alt="The History tab of a price" src="../img/price-to-cpi/line-history.png" />
 When everything is entered, click <strong>Submit for checking</strong>.</p>
 <h3 id="step-5-check-the-prices">Step 5 · Check the prices</h3>
 <p><strong>Supervisor</strong> · <em>Data Collection → Data Collection → filter</em> <strong>Waiting to be checked</strong></p>
@@ -3531,11 +3534,14 @@ is missing.</p>
 </ol>
 <h3 id="step-14-run-the-updates">Step 14 · Run the updates</h3>
 <p><strong>Senior statistician</strong> · <em>Indices → Computations → ▶️ Run all updates (in order)</em></p>
-<p>Click <strong>Start all updates</strong>. One background job runs the four updates below in order, then the
-domestic indices where your country has them. You can close the browser: it keeps going, and
-you get a message when it ends. If a step fails, it stops and says why; fix the cause and click
-<strong>Resume from the failed step</strong>.</p>
-<p>You can also run them one by one: open each <strong>in this order</strong> and click <strong>Start Update</strong>.</p>
+<p><img alt="The Computations menu" src="../img/price-to-cpi/computations.png" /></p>
+<p>Click <strong>Start all updates</strong>, then <strong>Ok</strong>. One background job runs the four updates below in
+order, then the domestic indices where your country has them. The page follows it by itself;
+you can also close the browser: it keeps going, and you get a message when it ends.</p>
+<p><img alt="Run all updates, running" src="../img/price-to-cpi/running.png" /></p>
+<p>When it says <strong>Completed</strong>, the month is computed. The first two steps take the longest. If a
+step fails, the run stops and says why; fix the cause and click <strong>Resume from the failed step</strong>.</p>
+<p><img alt="Run all updates, completed" src="../img/price-to-cpi/run-all-done.png" /></p>
 <table>
 <thead>
 <tr>
@@ -3567,6 +3573,17 @@ you get a message when it ends. If a step fails, it stops and says why; fix the 
 </tr>
 </tbody>
 </table>
+<p>The national update also refreshes the special indices (such as core, food and energy) and the
+classification indices. You do not need to run those separately.</p>
+<p>You can also run the updates one by one from the same menu: open each <strong>in this order</strong>, click
+<strong>Start Update</strong>, and wait for <strong>Completed</strong> before you start the next one. If your country
+uses domestic indices, also run <strong>Update Domestic Indices</strong>. Every run, of any kind, is listed
+in <em>Indices → Computations → Computation History</em>.</p>
+<p>---|---|---|
+| 1 | <strong>Update EA Indices</strong> | Each elementary aggregate in each centre, from the prices |
+| 2 | <strong>Update Basket COICOP Indices</strong> | Micro class up to division, in each centre |
+| 3 | <strong>Update Basket Indices</strong> | The CPI of each centre |
+| 4 | <strong>Update National Indices</strong> | The national CPI |</p>
 <p><img alt="The Computations menu" src="../img/price-to-cpi/computations.png" /></p>
 <p>One by one, wait for <strong>Completed</strong> before you start the next one. The first two take the
 longest: several minutes each. Every run, of any kind, is listed in
